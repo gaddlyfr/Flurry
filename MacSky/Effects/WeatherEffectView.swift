@@ -89,7 +89,7 @@ final class WeatherEffectView: NSView {
         cell.spin = spec.spin
         cell.spinRange = spec.spinRange
         cell.color = CGColor(red: 1, green: 1, blue: 1, alpha: CGFloat(spec.alpha))
-        cell.alphaRange = spec.particle == .fogBlob ? 0.02 : 0.2
+        cell.alphaRange = (spec.particle == .fogBlob || spec.particle == .glint) ? 0.03 : 0.2
         emitter.emitterCells = [cell]
         return emitter
     }

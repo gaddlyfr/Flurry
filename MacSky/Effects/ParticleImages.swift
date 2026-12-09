@@ -66,11 +66,54 @@ enum ParticleImages {
         return ctx.makeImage()
     }()
 
+    /// Jesienne kolory liści: pomarańczowy, czerwony, złoty.
+    static let leafColors: [(CGFloat, CGFloat, CGFloat)] = [(0.95, 0.55, 0.15), (0.80, 0.22, 0.12), (0.95, 0.78, 0.25)]
+
+    /// Liść: wydłużony kształt z ogonkiem i nerwem.
+    static func leaf(color index: Int) -> CGImage? {
+        let width = 40, height = 52
+        guard let ctx = context(width: width, height: height) else { return nil }
+        let (r, g, b) = leafColors[index % leafColors.count]
+        let w = CGFloat(width), h = CGFloat(height)
+        let path = CGMutablePath()
+        path.move(to: CGPoint(x: w / 2, y: h - 4))
+        path.addCurve(to: CGPoint(x: w / 2, y: 10), control1: CGPoint(x: w - 2, y: h * 0.7), control2: CGPoint(x: w - 4, y: h * 0.25))
+        path.addCurve(to: CGPoint(x: w / 2, y: h - 4), control1: CGPoint(x: 4, y: h * 0.25), control2: CGPoint(x: 2, y: h * 0.7))
+        ctx.addPath(path)
+        ctx.setFillColor(CGColor(red: r, green: g, blue: b, alpha: 1))
+        ctx.fillPath()
+        // Ciemniejszy kontur — liść widoczny też na jasnych oknach.
+        ctx.addPath(path)
+        ctx.setStrokeColor(CGColor(red: r * 0.55, green: g * 0.45, blue: b * 0.4, alpha: 0.8))
+        ctx.setLineWidth(1.2)
+        ctx.strokePath()
+        // Nerw i ogonek.
+        ctx.setStrokeColor(CGColor(red: r * 0.6, green: g * 0.5, blue: b * 0.4, alpha: 0.9))
+        ctx.setLineWidth(1.4)
+        ctx.move(to: CGPoint(x: w / 2, y: h - 6))
+        ctx.addLine(to: CGPoint(x: w / 2, y: 2))
+        ctx.strokePath()
+        return ctx.makeImage()
+    }
+
+    /// Ciepły, miękki refleks światła.
+    static let glint: CGImage? = {
+        let size = 128
+        guard let ctx = context(width: size, height: size), let space = colorSpace else { return nil }
+        let center = CGPoint(x: size / 2, y: size / 2)
+        let colors = [CGColor(red: 1, green: 0.93, blue: 0.75, alpha: 1), CGColor(red: 1, green: 0.85, blue: 0.6, alpha: 0)] as CFArray
+        guard let gradient = CGGradient(colorsSpace: space, colors: colors, locations: [0, 1]) else { return nil }
+        ctx.drawRadialGradient(gradient, startCenter: center, startRadius: 0, endCenter: center, endRadius: CGFloat(size) / 2, options: [])
+        return ctx.makeImage()
+    }()
+
     static func image(for particle: EmitterSpec.Particle) -> CGImage? {
         switch particle {
         case .snowflake: snowflake
         case let .raindrop(slant): raindrop(slant: slant)
         case .fogBlob: fogBlob
+        case let .leaf(color): leaf(color: color)
+        case .glint: glint
         }
     }
 }

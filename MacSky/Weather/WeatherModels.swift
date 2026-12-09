@@ -28,6 +28,22 @@ struct CurrentWeather: Codable, Equatable, Sendable {
     let windDirection: Double
     let isDay: Bool
     let fetchedAt: Date
+    /// Prognoza na najbliższe godziny (nil w danych zapisanych przez starsze wersje).
+    var hourly: [HourlyForecast]? = nil
+
+    var condition: WeatherCondition { WeatherCondition(wmoCode: weatherCode) }
+}
+
+/// Prognoza na jedną godzinę.
+struct HourlyForecast: Codable, Equatable, Sendable, Identifiable {
+    var id: Date { date }
+    let date: Date
+    let temperature: Double
+    let weatherCode: Int
+    /// Prawdopodobieństwo opadu w %.
+    let precipitationProbability: Int
+    /// Opad w mm w tej godzinie.
+    let precipitation: Double
 
     var condition: WeatherCondition { WeatherCondition(wmoCode: weatherCode) }
 }
@@ -120,6 +136,10 @@ enum ScreenEffect: Equatable, Sendable {
     case rain(intensity: Double)
     case storm(intensity: Double)
     case fog(intensity: Double)
+    /// Jesienne liście przy wietrze.
+    case leaves(intensity: Double)
+    /// Słoneczny dzień: delikatne, ciepłe refleksy światła.
+    case sunshine(intensity: Double)
 
     var title: String {
         switch self {
@@ -128,14 +148,31 @@ enum ScreenEffect: Equatable, Sendable {
         case .rain: String(localized: "Deszcz")
         case .storm: String(localized: "Burza")
         case .fog: String(localized: "Mgła")
+        case .leaves: String(localized: "Liście")
+        case .sunshine: String(localized: "Słońce")
         }
     }
 
     var intensity: Double {
         switch self {
         case .none: 0
-        case let .snow(i), let .rain(i), let .storm(i), let .fog(i): i
+        case let .snow(i), let .rain(i), let .storm(i), let .fog(i), let .leaves(i), let .sunshine(i): i
         }
+    }
+
+    /// Efekt z uwzględnieniem pory roku: jesienią przy wietrze liście, w słoneczny dzień refleksy.
+    static func forWeather(_ weather: CurrentWeather, date: Date, seasonal: Bool, calendar: Calendar = .current) -> ScreenEffect {
+        let base = forWeather(weather)
+        guard seasonal, base == .none else { return base }
+        let month = calendar.component(.month, from: date)
+        let isAutumn = (9...11).contains(month)
+        if isAutumn, weather.windSpeed >= 15, weather.condition != .fog {
+            return .leaves(intensity: min(1, 0.3 + (weather.windSpeed - 15) / 40))
+        }
+        if weather.isDay, weather.condition == .clear || weather.condition == .partlyCloudy {
+            return .sunshine(intensity: weather.condition == .clear ? 1 : 0.6)
+        }
+        return .none
     }
 
     /// Efekt dla aktualnej pogody. Intensywność 0…1 — z kodu WMO, skorygowana pomiarem opadu.

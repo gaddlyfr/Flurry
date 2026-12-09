@@ -26,6 +26,7 @@ struct SettingsView: View {
                 Toggle("Ukrywaj nad aplikacjami na pełnym ekranie (filmy, gry)", isOn: $model.hideInFullScreen)
                     .disabled(model.placement == .desktopOnly)
                 Toggle("Wstrzymuj, gdy Mac pracuje na baterii", isOn: $model.pauseOnBattery)
+                Toggle("Efekty pory roku (jesienne liście przy wietrze, refleksy w słoneczny dzień)", isOn: $model.seasonalEffects)
                 Text("Efekty zawsze wstrzymują się w trybie niskiego zużycia energii i gdy ekran śpi. Nie blokują klikania — przechodzą przez nie wszystkie kliknięcia.")
                     .font(.caption)
                     .foregroundStyle(Theme.Colors.textSecondary)

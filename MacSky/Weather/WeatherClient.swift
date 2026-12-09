@@ -44,6 +44,8 @@ struct OpenMeteoClient: WeatherProviding {
             URLQueryItem(name: "latitude", value: String(format: "%.2f", city.latitude)),
             URLQueryItem(name: "longitude", value: String(format: "%.2f", city.longitude)),
             URLQueryItem(name: "current", value: "temperature_2m,weather_code,precipitation,snowfall,wind_speed_10m,wind_direction_10m,is_day"),
+            URLQueryItem(name: "hourly", value: "temperature_2m,weather_code,precipitation_probability,precipitation"),
+            URLQueryItem(name: "forecast_hours", value: "8"),
             URLQueryItem(name: "timezone", value: "auto"),
         ]
         guard let url = components?.url else { throw WeatherError.invalidData }
@@ -89,7 +91,7 @@ struct OpenMeteoClient: WeatherProviding {
         // Opad w bloku `current` to suma z ostatniego interwału (zwykle 900 s) — przeliczamy na godzinę.
         let interval = max(60, number("interval") > 0 ? number("interval") : 3600)
         let perHour = 3600 / interval
-        return CurrentWeather(
+        var weather = CurrentWeather(
             temperature: temperature,
             weatherCode: code,
             precipitation: number("precipitation") * perHour,
@@ -99,5 +101,29 @@ struct OpenMeteoClient: WeatherProviding {
             isDay: (current["is_day"] as? NSNumber)?.intValue != 0,
             fetchedAt: fetchedAt
         )
+        weather.hourly = parseHourly(root)
+        return weather
+    }
+
+    /// Prognoza godzinowa; czasy są lokalne dla miasta (`utc_offset_seconds`).
+    static func parseHourly(_ root: [String: Any]) -> [HourlyForecast]? {
+        guard let hourly = root["hourly"] as? [String: Any], let times = hourly["time"] as? [String] else { return nil }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd'T'HH:mm"
+        formatter.timeZone = TimeZone(secondsFromGMT: (root["utc_offset_seconds"] as? NSNumber)?.intValue ?? 0)
+        func numbers(_ key: String) -> [Double] { (hourly[key] as? [Any] ?? []).map { ($0 as? NSNumber)?.doubleValue ?? 0 } }
+        let temperatures = numbers("temperature_2m"), codes = numbers("weather_code")
+        let probabilities = numbers("precipitation_probability"), precipitation = numbers("precipitation")
+        return times.enumerated().compactMap { index, text in
+            guard let date = formatter.date(from: text), index < temperatures.count, index < codes.count else { return nil }
+            return HourlyForecast(
+                date: date,
+                temperature: temperatures[index],
+                weatherCode: Int(codes[index]),
+                precipitationProbability: index < probabilities.count ? Int(probabilities[index]) : 0,
+                precipitation: index < precipitation.count ? precipitation[index] : 0
+            )
+        }
     }
 }

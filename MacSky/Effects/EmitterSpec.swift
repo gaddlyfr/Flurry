@@ -7,6 +7,8 @@ struct EmitterSpec: Equatable {
         case snowflake
         case raindrop(slant: Double)
         case fogBlob
+        case leaf(color: Int)
+        case glint
     }
 
     enum Source: Equatable {
@@ -87,6 +89,40 @@ struct EmitterSpec: Equatable {
                 longitude: down + angle, emissionRange: 0.02,
                 // Przyspieszenie w kierunku lotu (z przechyłem wiatru).
                 xAcceleration: sin(angle) * gravity, yAcceleration: -cos(angle) * gravity,
+                spin: 0, spinRange: 0
+            )]
+
+        case .leaves:
+            // Trzy kolory liści; opadają powoli, wirują i dryfują z wiatrem.
+            let velocity: CGFloat = 70
+            let velocityRange: CGFloat = 30
+            let gravity: CGFloat = 18
+            let lifetime = fallTime(distance: screen.height + 120, velocity: velocity - velocityRange, gravity: gravity) * 1.3
+            return (0..<3).map { color in
+                EmitterSpec(
+                    particle: .leaf(color: color), source: .top,
+                    birthRate: Float(4.5 * intensity) * widthFactor,
+                    velocity: velocity, velocityRange: velocityRange,
+                    lifetime: Float(lifetime),
+                    scale: 0.42, scaleRange: 0.14,
+                    alpha: 0.95,
+                    longitude: down + CGFloat(slant) * 0.6, emissionRange: 0.5,
+                    xAcceleration: CGFloat(slant) * 35, yAcceleration: -gravity,
+                    spin: 0, spinRange: 3.2
+                )
+            }
+
+        case .sunshine:
+            // Kilka ciepłych, miękkich refleksów powoli unoszących się w górnej części ekranu.
+            return [EmitterSpec(
+                particle: .glint, source: .area,
+                birthRate: Float(0.5 * intensity) * widthFactor,
+                velocity: 10, velocityRange: 6,
+                lifetime: 16,
+                scale: 1.4, scaleRange: 0.8,
+                alpha: Float(0.10 * intensity),
+                longitude: .pi / 2, emissionRange: 1.2,
+                xAcceleration: 0, yAcceleration: 0,
                 spin: 0, spinRange: 0
             )]
 

@@ -7,7 +7,7 @@ import ServiceManagement
 final class AppModel {
     /// Podgląd efektu wybrany ręcznie (nil = według pogody).
     enum Preview: String, CaseIterable, Identifiable {
-        case snow, rain, storm, fog
+        case snow, rain, storm, fog, leaves, sunshine
         var id: String { rawValue }
 
         var effect: ScreenEffect {
@@ -16,6 +16,8 @@ final class AppModel {
             case .rain: .rain(intensity: 0.7)
             case .storm: .storm(intensity: 1)
             case .fog: .fog(intensity: 0.8)
+            case .leaves: .leaves(intensity: 0.8)
+            case .sunshine: .sunshine(intensity: 1)
             }
         }
 
@@ -25,6 +27,8 @@ final class AppModel {
             case .rain: "cloud.rain.fill"
             case .storm: "cloud.bolt.rain.fill"
             case .fog: "cloud.fog.fill"
+            case .leaves: "leaf.fill"
+            case .sunshine: "sun.max.fill"
             }
         }
 
@@ -43,6 +47,8 @@ final class AppModel {
     var hideInFullScreen: Bool { didSet { save("hideInFullScreen", hideInFullScreen); applyEffect() } }
     var pauseOnBattery: Bool { didSet { save("pauseOnBattery", pauseOnBattery); applyEffect() } }
     var placement: EffectPlacement { didSet { save("placement", placement.rawValue); applyEffect() } }
+    /// Efekty pory roku: jesienne liście przy wietrze, refleksy w słoneczny dzień.
+    var seasonalEffects: Bool { didSet { save("seasonalEffects", seasonalEffects); applyEffect() } }
     var launchAtLogin = SMAppService.mainApp.status == .enabled
     let updates = UpdateChecker(repository: "MacSky")
 
@@ -71,6 +77,7 @@ final class AppModel {
         hideInFullScreen = defaults.object(forKey: "hideInFullScreen") as? Bool ?? true
         pauseOnBattery = defaults.object(forKey: "pauseOnBattery") as? Bool ?? false
         placement = defaults.string(forKey: "placement").flatMap(EffectPlacement.init(rawValue:)) ?? .aboveWindows
+        seasonalEffects = defaults.object(forKey: "seasonalEffects") as? Bool ?? true
         if let data = defaults.data(forKey: "city") { city = try? JSONDecoder().decode(City.self, from: data) }
         if let data = defaults.data(forKey: "weather") { weather = try? JSONDecoder().decode(CurrentWeather.self, from: data) }
 
@@ -88,7 +95,7 @@ final class AppModel {
 
     /// Efekt wynikający z pogody (bez podglądu i bez wstrzymań).
     var weatherEffect: ScreenEffect {
-        weather.map(ScreenEffect.forWeather) ?? .none
+        weather.map { ScreenEffect.forWeather($0, date: Date(), seasonal: seasonalEffects) } ?? .none
     }
 
     var isPaused: Bool {

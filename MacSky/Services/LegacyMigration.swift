@@ -4,7 +4,7 @@ import Foundation
 enum LegacyMigration {
     static let oldBundleID = "com.local.zaoknem"
     static let flagKey = "migratedFromZaOknem"
-    static let defaultsKeys = ["effectsEnabled", "strength", "opacity", "hideInFullScreen", "pauseOnBattery", "placement", "city", "weather"]
+    static let defaultsKeys = ["effectsEnabled", "strength", "opacity", "hideInFullScreen", "pauseOnBattery", "placement", "city", "weather", "seasonalEffects"]
 
     /// Kopiuje wybrane klucze ze starej domeny UserDefaults (tylko te, których nie ma w nowej). Uruchamia się raz.
     @discardableResult

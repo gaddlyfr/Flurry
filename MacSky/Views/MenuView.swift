@@ -104,6 +104,15 @@ struct MenuView: View {
                 }
                 .font(.caption)
                 .foregroundStyle(Theme.Colors.textSecondary)
+
+                if let hourly = weather.hourly, !hourly.isEmpty {
+                    Divider().overlay(Theme.Colors.border)
+                    Label(ForecastSummary.message(current: weather, now: Date()), systemImage: "clock.arrow.circlepath")
+                        .font(.callout)
+                        .foregroundStyle(Theme.Colors.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HourlyStrip(hours: Array(hourly.filter { $0.date.addingTimeInterval(3600) > Date() }.prefix(6)))
+                }
             }
         }
         .card()
@@ -248,6 +257,34 @@ struct CitySearchView: View {
                 searchError = found.isEmpty && text.count >= 2 ? String(localized: "Nie znaleziono takiego miasta.") : nil
             } catch {
                 searchError = error.localizedDescription
+            }
+        }
+    }
+}
+
+/// Pasek prognozy godzinowej: godzina, ikona, temperatura, szansa opadu.
+struct HourlyStrip: View {
+    let hours: [HourlyForecast]
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(hours) { hour in
+                VStack(spacing: 3) {
+                    Text(hour.date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted))))
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(Theme.Colors.textSecondary)
+                    Image(systemName: hour.condition.symbol(isDay: true))
+                        .symbolRenderingMode(.multicolor)
+                        .frame(height: 18)
+                    Text("\(Int(hour.temperature.rounded()))°")
+                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(Theme.Colors.textPrimary)
+                    Text(hour.precipitationProbability > 0 ? "\(hour.precipitationProbability)%" : " ")
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(Theme.Colors.accentLight)
+                }
+                .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .combine)
             }
         }
     }
