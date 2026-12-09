@@ -18,6 +18,8 @@ struct MenuView: View {
                 Spacer()
             }
 
+            UpdateBanner(checker: model.updates)
+
             if model.city == nil || choosingCity {
                 CitySearchView { city in
                     model.select(city)

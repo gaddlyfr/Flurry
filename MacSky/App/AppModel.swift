@@ -44,6 +44,7 @@ final class AppModel {
     var pauseOnBattery: Bool { didSet { save("pauseOnBattery", pauseOnBattery); applyEffect() } }
     var placement: EffectPlacement { didSet { save("placement", placement.rawValue); applyEffect() } }
     var launchAtLogin = SMAppService.mainApp.status == .enabled
+    let updates = UpdateChecker(repository: "MacSky")
 
     @ObservationIgnored let client: WeatherProviding
     @ObservationIgnored private let defaults: UserDefaults
@@ -74,6 +75,7 @@ final class AppModel {
         if let data = defaults.data(forKey: "weather") { weather = try? JSONDecoder().decode(CurrentWeather.self, from: data) }
 
         guard !Self.isRunningTests else { return }
+        updates.startAutomaticChecks()
         overlay.start()
         power.onChange = { [weak self] in self?.applyEffect() }
         power.start()

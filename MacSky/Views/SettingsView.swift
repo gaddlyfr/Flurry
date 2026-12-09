@@ -45,6 +45,12 @@ struct SettingsView: View {
             }
             .card()
 
+            VStack(alignment: .leading, spacing: Theme.Spacing.m) {
+                Label("Aktualizacje", systemImage: "arrow.down.circle").font(.headline)
+                UpdateSettingsSection(checker: model.updates)
+            }
+            .card()
+
             Text("Dane pogodowe: Open-Meteo.com (CC BY 4.0). Bez telemetrii — aplikacja łączy się tylko z Open-Meteo.")
                 .font(.caption)
                 .foregroundStyle(Theme.Colors.textSecondary)
