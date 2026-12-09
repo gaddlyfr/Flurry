@@ -12,7 +12,7 @@ struct MenuView: View {
                 Image(systemName: "snowflake")
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(Theme.accentGradient)
-                Text("Za Oknem")
+                Text("MacSky")
                     .font(.title3.weight(.bold))
                     .foregroundStyle(Theme.Colors.textPrimary)
                 Spacer()

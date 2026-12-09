@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/logo.png" width="160" alt="Logo Za Oknem">
+  <img src="docs/logo.png" width="160" alt="Logo MacSky">
 </p>
 
-<h1 align="center">Za Oknem</h1>
+<h1 align="center">MacSky</h1>
 
 <p align="center">
   Gdy za oknem pada śnieg — pada też na Twoim ekranie. Gdy pada deszcz — deszcz.<br>
@@ -13,7 +13,7 @@
 
 ## Co robi
 
-Za Oknem co 15 minut sprawdza pogodę w Twoim mieście i pokazuje ją na ekranie, nad oknami. Efekty nie blokują klikania — wszystkie kliknięcia przechodzą przez nie.
+MacSky co 15 minut sprawdza pogodę w Twoim mieście i pokazuje ją na ekranie, nad oknami. Efekty nie blokują klikania — wszystkie kliknięcia przechodzą przez nie.
 
 | Za oknem | Na ekranie |
 |---|---|
@@ -44,17 +44,17 @@ Za Oknem co 15 minut sprawdza pogodę w Twoim mieście i pokazuje ją na ekranie
 Wymaga **Xcode** (z App Store) i [Homebrew](https://brew.sh) (skrypt sam doinstaluje XcodeGen).
 
 ```bash
-git clone https://github.com/gaddlyfr/ZaOknem.git
-cd ZaOknem
+git clone https://github.com/gaddlyfr/MacSky.git
+cd MacSky
 ./scripts/install.sh
 ```
 
 ### Sposób 2: gotowa aplikacja z Releases
 
-1. Pobierz `ZaOknem-<wersja>.zip` z [**Releases**](https://github.com/gaddlyfr/ZaOknem/releases/latest), rozpakuj i przeciągnij `ZaOknem.app` do **Aplikacji**.
+1. Pobierz `MacSky-<wersja>.zip` z [**Releases**](https://github.com/gaddlyfr/MacSky/releases/latest), rozpakuj i przeciągnij `MacSky.app` do **Aplikacji**.
 2. Aplikacja nie jest notaryzowana przez Apple, więc przy pierwszym uruchomieniu macOS ją zablokuje. Otwórz **Ustawienia systemowe → Prywatność i ochrona**, przewiń do sekcji **Ochrona** i kliknij **„Otwórz mimo to”**. Albo w Terminalu:
    ```bash
-   xattr -dr com.apple.quarantine /Applications/ZaOknem.app
+   xattr -dr com.apple.quarantine /Applications/MacSky.app
    ```
 
 ### Sposób 3: ręczne budowanie
@@ -62,11 +62,11 @@ cd ZaOknem
 ```bash
 brew install xcodegen
 xcodegen generate
-xcodebuild -scheme ZaOknem -configuration Debug build
-open build/Debug/ZaOknem.app
+xcodebuild -scheme MacSky -configuration Debug build
+open build/Debug/MacSky.app
 ```
 
-Testy: `xcodebuild -scheme ZaOknem test` albo `./scripts/check.sh`.
+Testy: `xcodebuild -scheme MacSky test` albo `./scripts/check.sh`.
 
 ## Pierwsze uruchomienie
 
@@ -91,15 +91,15 @@ Dane pogodowe: [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).
 ## Struktura
 
 ```
-ZaOknem/
+MacSky/
 ├── project.yml
-├── ZaOknem/
-│   ├── App/        ZaOknemApp (pasek menu), AppModel
+├── MacSky/
+│   ├── App/        MacSkyApp (pasek menu), AppModel
 │   ├── Weather/    model pogody, kody WMO → efekty, klient Open-Meteo
 │   ├── Effects/    EmitterSpec, obrazki cząsteczek, widok z CAEmitterLayer, okna nakładki
 │   ├── Services/   monitor zasilania
 │   ├── Views/      okienko z paska menu, wyszukiwarka miasta, ustawienia, motyw
 │   └── Resources/
-├── ZaOknemTests/   testy + prawdziwe odpowiedzi Open-Meteo (Fixtures)
+├── MacSkyTests/   testy + prawdziwe odpowiedzi Open-Meteo (Fixtures)
 └── scripts/        install.sh, check.sh, generate_icon.swift
 ```

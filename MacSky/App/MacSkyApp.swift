@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct ZaOknemApp: App {
+struct MacSkyApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = AppModel()
 
@@ -17,7 +17,7 @@ struct ZaOknemApp: App {
                     Text(model.menuTitle).monospacedDigit()
                 }
             }
-            .accessibilityLabel(Text(model.weather?.condition.title ?? "Za Oknem"))
+            .accessibilityLabel(Text(model.weather?.condition.title ?? "MacSky"))
         }
         .menuBarExtraStyle(.window)
 

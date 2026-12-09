@@ -1,5 +1,5 @@
 import XCTest
-@testable import ZaOknem
+@testable import MacSky
 
 final class WeatherParsingTests: XCTestCase {
     private func fixture(_ name: String) throws -> Data {
@@ -177,7 +177,7 @@ final class AppModelTests: XCTestCase {
     }
 
     func testCityWeatherPreviewAndToggle() async throws {
-        let suite = "ZaOknemTests-\(UUID().uuidString)"
+        let suite = "MacSkyTests-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let snow = CurrentWeather(temperature: -2, weatherCode: 73, precipitation: 0.8, snowfall: 1, windSpeed: 25,

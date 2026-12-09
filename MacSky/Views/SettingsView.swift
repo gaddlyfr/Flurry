@@ -11,7 +11,7 @@ struct SettingsView: View {
                     .font(.largeTitle.weight(.semibold))
                     .foregroundStyle(Theme.accentGradient)
                 VStack(alignment: .leading) {
-                    Text("Za Oknem").font(.largeTitle.weight(.bold)).foregroundStyle(Theme.Colors.textPrimary)
+                    Text("MacSky").font(.largeTitle.weight(.bold)).foregroundStyle(Theme.Colors.textPrimary)
                     Text("Na ekranie pada to, co za oknem").foregroundStyle(Theme.Colors.textSecondary)
                 }
             }
@@ -35,7 +35,7 @@ struct SettingsView: View {
 
             VStack(alignment: .leading, spacing: Theme.Spacing.m) {
                 Label("Ogólne", systemImage: "gearshape").font(.headline)
-                Toggle("Uruchamiaj Za Oknem po zalogowaniu", isOn: Binding(
+                Toggle("Uruchamiaj MacSky po zalogowaniu", isOn: Binding(
                     get: { model.launchAtLogin },
                     set: { model.setLaunchAtLogin($0) }
                 ))

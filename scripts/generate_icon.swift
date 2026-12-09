@@ -1,6 +1,6 @@
 #!/usr/bin/env swift
-// Generuje ikonę aplikacji Za Oknem (czarne tło, fioletowy płatek śniegu z kroplami i iskrami).
-// Użycie: swift scripts/generate_icon.swift ZaOknem/Resources/Assets.xcassets/AppIcon.appiconset
+// Generuje ikonę aplikacji MacSky (czarne tło, fioletowy płatek śniegu z kroplami i iskrami).
+// Użycie: swift scripts/generate_icon.swift MacSky/Resources/Assets.xcassets/AppIcon.appiconset
 import CoreGraphics
 import Foundation
 import ImageIO

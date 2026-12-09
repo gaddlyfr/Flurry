@@ -1,5 +1,5 @@
 import XCTest
-@testable import ZaOknem
+@testable import MacSky
 
 final class SmokeTests: XCTestCase {
     func testClearSkyHasNoEffect() {

@@ -60,6 +60,8 @@ final class AppModel {
     }
 
     init(client: WeatherProviding = OpenMeteoClient(), defaults: UserDefaults = .standard) {
+        // Dane sprzed zmiany nazwy aplikacji — tylko w prawdziwej aplikacji, przed odczytem ustawień.
+        if defaults === UserDefaults.standard && !Self.isRunningTests { LegacyMigration.runAll() }
         self.client = client
         self.defaults = defaults
         effectsEnabled = defaults.object(forKey: "effectsEnabled") as? Bool ?? true
