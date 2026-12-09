@@ -1,4 +1,4 @@
-name: MacSky
+name: Flurry
 options:
   bundleIdPrefix: com.local
   deploymentTarget:
@@ -22,48 +22,48 @@ settings:
       ARCHS: "arm64 x86_64"
       ONLY_ACTIVE_ARCH: NO
 targets:
-  MacSky:
+  Flurry:
     type: application
     platform: macOS
     sources:
-      - path: MacSky
+      - path: Flurry
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.local.macsky
-        PRODUCT_NAME: MacSky
-        INFOPLIST_FILE: MacSky/Resources/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.flurry
+        PRODUCT_NAME: Flurry
+        INFOPLIST_FILE: Flurry/Resources/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         ENABLE_APP_SANDBOX: NO
-        MARKETING_VERSION: "1.2.0"
-        CURRENT_PROJECT_VERSION: "3"
-  MacSkyTests:
+        MARKETING_VERSION: "1.3.0"
+        CURRENT_PROJECT_VERSION: "4"
+  FlurryTests:
     type: bundle.unit-test
     platform: macOS
     sources:
-      - path: MacSkyTests
+      - path: FlurryTests
         excludes:
           - "Fixtures/**"
-      - path: MacSkyTests/Fixtures
+      - path: FlurryTests/Fixtures
         buildPhase: resources
     dependencies:
-      - target: MacSky
+      - target: Flurry
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.local.macsky.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.flurry.tests
         GENERATE_INFOPLIST_FILE: YES
-        TEST_HOST: $(BUILT_PRODUCTS_DIR)/MacSky.app/Contents/MacOS/MacSky
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Flurry.app/Contents/MacOS/Flurry
         BUNDLE_LOADER: $(TEST_HOST)
 schemes:
-  MacSky:
+  Flurry:
     build:
       targets:
-        MacSky: all
-        MacSkyTests: [test]
+        Flurry: all
+        FlurryTests: [test]
     test:
       config: Debug
       targets:
-        - MacSkyTests
+        - FlurryTests
     run:
       config: Debug

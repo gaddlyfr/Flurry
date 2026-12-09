@@ -1,19 +1,21 @@
 <p align="center">
-  <img src="docs/logo.png" width="160" alt="Logo MacSky">
+  <img src="docs/logo.png" width="160" alt="Logo Flurry">
 </p>
 
-<h1 align="center">MacSky</h1>
+<h1 align="center">Flurry</h1>
 
 <p align="center">
   Gdy za oknem pada śnieg — pada też na Twoim ekranie. Gdy pada deszcz — deszcz.<br>
   macOS 14+ · Apple Silicon i Intel · działa w pasku menu
 </p>
 
+> Dawniej **MacSky** (a jeszcze wcześniej **Za Oknem**). Po instalacji Flurry przenosi miasto i ustawienia automatycznie — starą aplikację możesz usunąć.
+
 ---
 
 ## Co robi
 
-MacSky co 15 minut sprawdza pogodę w Twoim mieście i pokazuje ją na ekranie, nad oknami. Efekty nie blokują klikania — wszystkie kliknięcia przechodzą przez nie.
+Flurry co 15 minut sprawdza pogodę w Twoim mieście i pokazuje ją na ekranie, nad oknami. Efekty nie blokują klikania — wszystkie kliknięcia przechodzą przez nie.
 
 | Za oknem | Na ekranie |
 |---|---|
@@ -47,17 +49,17 @@ MacSky co 15 minut sprawdza pogodę w Twoim mieście i pokazuje ją na ekranie, 
 Wymaga **Xcode** (z App Store) i [Homebrew](https://brew.sh) (skrypt sam doinstaluje XcodeGen).
 
 ```bash
-git clone https://github.com/gaddlyfr/MacSky.git
-cd MacSky
+git clone https://github.com/gaddlyfr/Flurry.git
+cd Flurry
 ./scripts/install.sh
 ```
 
 ### Sposób 2: gotowa aplikacja z Releases
 
-1. Pobierz `MacSky-<wersja>.zip` z [**Releases**](https://github.com/gaddlyfr/MacSky/releases/latest), rozpakuj i przeciągnij `MacSky.app` do **Aplikacji**.
+1. Pobierz `Flurry-<wersja>.zip` z [**Releases**](https://github.com/gaddlyfr/Flurry/releases/latest), rozpakuj i przeciągnij `Flurry.app` do **Aplikacji**.
 2. Aplikacja nie jest notaryzowana przez Apple, więc przy pierwszym uruchomieniu macOS ją zablokuje. Otwórz **Ustawienia systemowe → Prywatność i ochrona**, przewiń do sekcji **Ochrona** i kliknij **„Otwórz mimo to”**. Albo w Terminalu:
    ```bash
-   xattr -dr com.apple.quarantine /Applications/MacSky.app
+   xattr -dr com.apple.quarantine /Applications/Flurry.app
    ```
 
 ### Sposób 3: ręczne budowanie
@@ -65,11 +67,11 @@ cd MacSky
 ```bash
 brew install xcodegen
 xcodegen generate
-xcodebuild -scheme MacSky -configuration Debug build
-open build/Debug/MacSky.app
+xcodebuild -scheme Flurry -configuration Debug build
+open build/Debug/Flurry.app
 ```
 
-Testy: `xcodebuild -scheme MacSky test` albo `./scripts/check.sh`.
+Testy: `xcodebuild -scheme Flurry test` albo `./scripts/check.sh`.
 
 ## Pierwsze uruchomienie
 
@@ -94,16 +96,16 @@ Dane pogodowe: [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).
 ## Struktura
 
 ```
-MacSky/
+Flurry/
 ├── project.yml
-├── MacSky/
-│   ├── App/        MacSkyApp (pasek menu), AppModel
+├── Flurry/
+│   ├── App/        FlurryApp (pasek menu), AppModel
 │   ├── Weather/    model pogody, kody WMO → efekty, klient Open-Meteo
 │   ├── Effects/    EmitterSpec, obrazki cząsteczek, widok z CAEmitterLayer, okna nakładki
 │   ├── Services/   monitor zasilania
 │   ├── Views/      okienko z paska menu, wyszukiwarka miasta, ustawienia, motyw
 │   └── Resources/
-├── MacSkyTests/   testy + prawdziwe odpowiedzi Open-Meteo (Fixtures)
+├── FlurryTests/   testy + prawdziwe odpowiedzi Open-Meteo (Fixtures)
 └── scripts/        install.sh, check.sh, generate_icon.swift
 ```
 

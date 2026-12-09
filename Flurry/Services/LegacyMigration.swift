@@ -1,9 +1,14 @@
 import Foundation
 
-/// Jednorazowe przeniesienie ustawień z czasów, gdy aplikacja nazywała się „Za Oknem” (com.local.zaoknem).
+/// Jednorazowe przeniesienie ustawień z poprzednich nazw aplikacji:
+/// „MacSky” (com.local.macsky, do 1.2.0) i „Za Oknem” (com.local.zaoknem, do 1.0.0).
 enum LegacyMigration {
+    /// Poprzednie wersje — od najnowszej (jej ustawienia mają pierwszeństwo).
+    static let previousApps: [(bundleID: String, flagKey: String)] = [
+        ("com.local.macsky", "migratedFromMacSky"),
+        ("com.local.zaoknem", "migratedFromZaOknem"),
+    ]
     static let oldBundleID = "com.local.zaoknem"
-    static let flagKey = "migratedFromZaOknem"
     static let defaultsKeys = ["effectsEnabled", "strength", "opacity", "hideInFullScreen", "pauseOnBattery", "placement", "city", "weather", "seasonalEffects"]
 
     /// Kopiuje wybrane klucze ze starej domeny UserDefaults (tylko te, których nie ma w nowej). Uruchamia się raz.
@@ -23,6 +28,8 @@ enum LegacyMigration {
     }
 
     static func runAll() {
-        migrateDefaults(from: UserDefaults(suiteName: oldBundleID), to: .standard, keys: defaultsKeys, flag: flagKey)
+        for app in previousApps {
+            migrateDefaults(from: UserDefaults(suiteName: app.bundleID), to: .standard, keys: defaultsKeys, flag: app.flagKey)
+        }
     }
 }

@@ -54,7 +54,7 @@ struct OpenMeteoClient: WeatherProviding {
 
     private func get(_ url: URL) async throws -> Data {
         var request = URLRequest(url: url, timeoutInterval: 15)
-        request.setValue("MacSky/1.0 (macOS)", forHTTPHeaderField: "User-Agent")
+        request.setValue("Flurry/1.0 (macOS)", forHTTPHeaderField: "User-Agent")
         do {
             let (data, response) = try await session.data(for: request)
             if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {

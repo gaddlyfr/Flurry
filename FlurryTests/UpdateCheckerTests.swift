@@ -1,5 +1,5 @@
 import XCTest
-@testable import MacSky
+@testable import Flurry
 
 final class UpdateCheckerTests: XCTestCase {
     func testVersionComparison() {

@@ -201,6 +201,16 @@
         }
       }
     },
+    "Flurry": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flurry"
+          }
+        }
+      }
+    },
     "Gdzie": {
       "localizations": {
         "en": {
@@ -287,16 +297,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Leaves"
-          }
-        }
-      }
-    },
-    "MacSky": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MacSky"
           }
         }
       }
@@ -611,12 +611,12 @@
         }
       }
     },
-    "Uruchamiaj MacSky po zalogowaniu": {
+    "Uruchamiaj Flurry po zalogowaniu": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open MacSky at login"
+            "value": "Open Flurry at login"
           }
         }
       }

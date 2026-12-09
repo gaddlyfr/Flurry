@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct MacSkyApp: App {
+struct FlurryApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = AppModel()
 
@@ -17,7 +17,7 @@ struct MacSkyApp: App {
                     Text(model.menuTitle).monospacedDigit()
                 }
             }
-            .accessibilityLabel(Text(model.weather?.condition.title ?? "MacSky"))
+            .accessibilityLabel(Text(model.weather?.condition.title ?? "Flurry"))
         }
         .menuBarExtraStyle(.window)
 

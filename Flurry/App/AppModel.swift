@@ -50,7 +50,7 @@ final class AppModel {
     /// Efekty pory roku: jesienne liście przy wietrze, refleksy w słoneczny dzień.
     var seasonalEffects: Bool { didSet { save("seasonalEffects", seasonalEffects); applyEffect() } }
     var launchAtLogin = SMAppService.mainApp.status == .enabled
-    let updates = UpdateChecker(repository: "MacSky")
+    let updates = UpdateChecker(repository: "Flurry")
 
     @ObservationIgnored let client: WeatherProviding
     @ObservationIgnored private let defaults: UserDefaults

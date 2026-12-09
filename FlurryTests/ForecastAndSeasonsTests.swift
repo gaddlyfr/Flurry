@@ -1,5 +1,5 @@
 import XCTest
-@testable import MacSky
+@testable import Flurry
 
 final class ForecastTests: XCTestCase {
     private func hour(_ offset: Double, code: Int, probability: Int = 80, precipitation: Double = 0.5, from now: Date) -> HourlyForecast {

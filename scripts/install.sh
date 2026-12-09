@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Buduje MacSky ze źródeł (Release, universal) i instaluje w /Applications.
+# Buduje Flurry ze źródeł (Release, universal) i instaluje w /Applications.
 # Użycie: ./scripts/install.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -25,26 +25,26 @@ xcodegen generate --quiet
 # Budujemy poza folderem projektu: foldery synchronizowane z iCloud (np. Biurko, Dokumenty)
 # doklejają do plików atrybuty Findera, przez które codesign zgłasza błąd
 # "resource fork, Finder information, or similar detritus not allowed".
-BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/MacSky-build.XXXXXX")"
+BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/Flurry-build.XXXXXX")"
 trap 'rm -rf "$BUILD_DIR"' EXIT
 
 # Czyścimy rozszerzone atrybuty w źródłach (trafiają do paczki aplikacji).
-xattr -cr MacSky 2>/dev/null || true
+xattr -cr Flurry 2>/dev/null || true
 
-echo "➜ Buduję MacSky (Release)…"
-xcodebuild -scheme MacSky -configuration Release -destination 'generic/platform=macOS' \
+echo "➜ Buduję Flurry (Release)…"
+xcodebuild -scheme Flurry -configuration Release -destination 'generic/platform=macOS' \
   SYMROOT="$BUILD_DIR" OBJROOT="$BUILD_DIR/obj" build -quiet
 
-APP="$BUILD_DIR/Release/MacSky.app"
+APP="$BUILD_DIR/Release/Flurry.app"
 DEST="/Applications"
 if [[ ! -w "$DEST" ]]; then
   DEST="$HOME/Applications"
   mkdir -p "$DEST"
 fi
 
-osascript -e 'quit app "MacSky"' >/dev/null 2>&1 || true
-rm -rf "$DEST/MacSky.app"
-ditto "$APP" "$DEST/MacSky.app"
-echo "✅ Zainstalowano: $DEST/MacSky.app"
+osascript -e 'quit app "Flurry"' >/dev/null 2>&1 || true
+rm -rf "$DEST/Flurry.app"
+ditto "$APP" "$DEST/Flurry.app"
+echo "✅ Zainstalowano: $DEST/Flurry.app"
 echo "   Ikona ✦ pojawi się w pasku menu."
-open "$DEST/MacSky.app"
+open "$DEST/Flurry.app"
