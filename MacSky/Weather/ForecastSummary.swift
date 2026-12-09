@@ -14,23 +14,26 @@ enum ForecastSummary {
 
         if raining {
             if let dry = upcoming.first(where: { !isWet($0) && $0.date > now }) {
-                return String(localized: "Przestanie padać \(relative(dry.date, now: now)).")
+                let hours = hoursUntil(dry.date, now: now)
+                return hours <= 1
+                    ? String(localized: "Przestanie padać w ciągu godziny.")
+                    : String(localized: "Przestanie padać za ~\(hours) h.")
             }
             return upcoming.isEmpty ? current.condition.title : String(localized: "Opady utrzymają się przez najbliższe godziny.")
         }
         if let wet = upcoming.first(where: isWet) {
             let kind = wet.condition.precipitationName
-            return wet.date <= now
-                ? String(localized: "Zaraz może zacząć padać \(kind).")
-                : String(localized: "\(relative(wet.date, now: now).capitalizedFirst) zacznie padać \(kind).")
+            if wet.date <= now { return String(localized: "Zaraz może zacząć padać \(kind).") }
+            let hours = hoursUntil(wet.date, now: now)
+            return hours <= 1
+                ? String(localized: "W ciągu godziny zacznie padać \(kind).")
+                : String(localized: "Za ~\(hours) h zacznie padać \(kind).")
         }
         return String(localized: "Bez opadów w najbliższych godzinach.")
     }
 
-    /// „za ~2 h”, „w ciągu godziny”.
-    static func relative(_ date: Date, now: Date) -> String {
-        let hours = Int((date.timeIntervalSince(now) / 3600).rounded())
-        return hours <= 1 ? String(localized: "w ciągu godziny") : String(localized: "za ~\(hours) h")
+    static func hoursUntil(_ date: Date, now: Date) -> Int {
+        Int((date.timeIntervalSince(now) / 3600).rounded())
     }
 }
 
@@ -48,7 +51,7 @@ extension WeatherCondition {
     var precipitationName: String {
         switch self {
         case .snow: String(localized: "śnieg")
-        case .thunderstorm: String(localized: "burza")
+        case .thunderstorm: String(localized: "deszcz z burzą")
         case .freezingRain: String(localized: "marznący deszcz")
         case .drizzle: String(localized: "mżawka")
         default: String(localized: "deszcz")
@@ -56,6 +59,3 @@ extension WeatherCondition {
     }
 }
 
-extension String {
-    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
-}

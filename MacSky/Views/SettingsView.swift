@@ -52,7 +52,7 @@ struct SettingsView: View {
             }
             .card()
 
-            Text("Dane pogodowe: Open-Meteo.com (CC BY 4.0). Bez telemetrii — aplikacja łączy się tylko z Open-Meteo.")
+            Text("Dane pogodowe: Open-Meteo.com (CC BY 4.0). Bez telemetrii — aplikacja łączy się tylko z Open-Meteo oraz z GitHubem, żeby sprawdzić aktualizacje (można wyłączyć).")
                 .font(.caption)
                 .foregroundStyle(Theme.Colors.textSecondary)
         }
