@@ -1,0 +1,124 @@
+import AppKit
+import QuartzCore
+
+/// Widok z warstwami CAEmitterLayer — cząsteczki renderuje serwer Core Animation (GPU), nie nasz proces.
+final class WeatherEffectView: NSView {
+    private var emitters: [CAEmitterLayer] = []
+    private let flashLayer = CALayer()
+    private var lightningTimer: Timer?
+    private var current: (effect: ScreenEffect, strength: Double, slant: Double)?
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        layer?.backgroundColor = .clear
+        flashLayer.backgroundColor = CGColor(red: 0.92, green: 0.9, blue: 1, alpha: 1)
+        flashLayer.opacity = 0
+        layer?.addSublayer(flashLayer)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { nil }
+
+    override var isFlipped: Bool { false }
+
+    override func layout() {
+        super.layout()
+        flashLayer.frame = bounds
+        // Nowy rozmiar ekranu → przeliczamy emitery (pozycja i czas życia zależą od wymiarów).
+        if let current { apply(effect: current.effect, strength: current.strength, slant: current.slant, force: true) }
+    }
+
+    /// Ustawia efekt. Stare cząsteczki dolatują do końca (płynne przejście), nowe startują od góry.
+    func apply(effect: ScreenEffect, strength: Double, slant: Double, force: Bool = false) {
+        if !force, let current, current.effect == effect, current.strength == strength, current.slant == slant { return }
+        current = (effect, strength, slant)
+
+        for old in emitters {
+            old.birthRate = 0
+            let maxLifetime = (old.emitterCells ?? []).map { Double($0.lifetime + $0.lifetimeRange) }.max() ?? 0
+            DispatchQueue.main.asyncAfter(deadline: .now() + maxLifetime + 0.5) { [weak old] in old?.removeFromSuperlayer() }
+        }
+        emitters = []
+
+        let specs = EmitterSpec.specs(for: effect, screen: bounds.size, strength: strength, slant: slant)
+        for spec in specs {
+            let emitter = makeEmitter(spec)
+            layer?.insertSublayer(emitter, below: flashLayer)
+            emitters.append(emitter)
+        }
+        updateLightning(EmitterSpec.hasLightning(effect))
+    }
+
+    private func makeEmitter(_ spec: EmitterSpec) -> CAEmitterLayer {
+        let emitter = CAEmitterLayer()
+        emitter.frame = bounds
+        switch spec.source {
+        case .top:
+            // Linia nad ekranem, szersza o zapas na przechył wiatru.
+            emitter.emitterShape = .line
+            emitter.emitterPosition = CGPoint(x: bounds.midX, y: bounds.maxY + 40)
+            emitter.emitterSize = CGSize(width: bounds.width * 1.6, height: 1)
+        case .area:
+            emitter.emitterShape = .rectangle
+            emitter.emitterMode = .surface
+            emitter.emitterPosition = CGPoint(x: bounds.midX, y: bounds.midY)
+            emitter.emitterSize = bounds.size
+        }
+        // Zwykłe nakładanie (nie dodawanie światła) — z obwódką cząsteczki są widoczne na jasnym i ciemnym tle.
+        emitter.renderMode = .unordered
+
+        let cell = CAEmitterCell()
+        cell.contents = ParticleImages.image(for: spec.particle)
+        cell.birthRate = spec.birthRate
+        cell.lifetime = spec.lifetime
+        cell.lifetimeRange = spec.lifetime * 0.15
+        cell.velocity = spec.velocity
+        cell.velocityRange = spec.velocityRange
+        cell.emissionLongitude = spec.longitude
+        cell.emissionRange = spec.emissionRange
+        cell.xAcceleration = spec.xAcceleration
+        cell.yAcceleration = spec.yAcceleration
+        cell.scale = spec.scale
+        cell.scaleRange = spec.scaleRange
+        cell.spin = spec.spin
+        cell.spinRange = spec.spinRange
+        cell.color = CGColor(red: 1, green: 1, blue: 1, alpha: CGFloat(spec.alpha))
+        cell.alphaRange = spec.particle == .fogBlob ? 0.02 : 0.2
+        emitter.emitterCells = [cell]
+        return emitter
+    }
+
+    // MARK: Błyskawice
+
+    private func updateLightning(_ enabled: Bool) {
+        lightningTimer?.invalidate()
+        lightningTimer = nil
+        guard enabled else { return }
+        scheduleLightning()
+    }
+
+    private func scheduleLightning() {
+        let delay = Double.random(in: 6...18)
+        let timer = Timer(timeInterval: delay, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.flash()
+                self?.scheduleLightning()
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        lightningTimer = timer
+    }
+
+    private func flash() {
+        let animation = CAKeyframeAnimation(keyPath: "opacity")
+        animation.values = [0, 0.32, 0.05, 0.22, 0]
+        animation.keyTimes = [0, 0.08, 0.2, 0.3, 1]
+        animation.duration = 0.6
+        flashLayer.add(animation, forKey: "flash")
+    }
+
+    func stop() {
+        apply(effect: .none, strength: 0, slant: 0)
+    }
+}

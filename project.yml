@@ -1,0 +1,67 @@
+name: ZaOknem
+options:
+  bundleIdPrefix: com.local
+  deploymentTarget:
+    macOS: "14.0"
+  developmentLanguage: pl
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    SYMROOT: $(SRCROOT)/build
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    ENABLE_HARDENED_RUNTIME: NO
+    DEAD_CODE_STRIPPING: YES
+  configs:
+    Release:
+      ARCHS: "arm64 x86_64"
+      ONLY_ACTIVE_ARCH: NO
+targets:
+  ZaOknem:
+    type: application
+    platform: macOS
+    sources:
+      - path: ZaOknem
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.zaoknem
+        PRODUCT_NAME: ZaOknem
+        INFOPLIST_FILE: ZaOknem/Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_APP_SANDBOX: NO
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+  ZaOknemTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: ZaOknemTests
+        excludes:
+          - "Fixtures/**"
+      - path: ZaOknemTests/Fixtures
+        buildPhase: resources
+    dependencies:
+      - target: ZaOknem
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.zaoknem.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/ZaOknem.app/Contents/MacOS/ZaOknem
+        BUNDLE_LOADER: $(TEST_HOST)
+schemes:
+  ZaOknem:
+    build:
+      targets:
+        ZaOknem: all
+        ZaOknemTests: [test]
+    test:
+      config: Debug
+      targets:
+        - ZaOknemTests
+    run:
+      config: Debug
