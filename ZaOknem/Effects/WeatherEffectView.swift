@@ -22,11 +22,15 @@ final class WeatherEffectView: NSView {
 
     override var isFlipped: Bool { false }
 
+    private var builtForSize: CGSize = .zero
+
     override func layout() {
         super.layout()
         flashLayer.frame = bounds
-        // Nowy rozmiar ekranu → przeliczamy emitery (pozycja i czas życia zależą od wymiarów).
-        if let current { apply(effect: current.effect, strength: current.strength, slant: current.slant, force: true) }
+        // Przebudowa tylko przy faktycznej zmianie rozmiaru — każda przebudowa zaczyna opady od pustej góry ekranu.
+        if let current, bounds.size != builtForSize {
+            apply(effect: current.effect, strength: current.strength, slant: current.slant, force: true)
+        }
     }
 
     /// Ustawia efekt. Stare cząsteczki dolatują do końca (płynne przejście), nowe startują od góry.
@@ -41,6 +45,7 @@ final class WeatherEffectView: NSView {
         }
         emitters = []
 
+        builtForSize = bounds.size
         let specs = EmitterSpec.specs(for: effect, screen: bounds.size, strength: strength, slant: slant)
         for spec in specs {
             let emitter = makeEmitter(spec)

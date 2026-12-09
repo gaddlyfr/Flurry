@@ -18,7 +18,13 @@ struct SettingsView: View {
 
             VStack(alignment: .leading, spacing: Theme.Spacing.m) {
                 Label("Efekty", systemImage: "cloud.snow").font(.headline)
+                Picker("Gdzie pokazywać", selection: $model.placement) {
+                    Text("Na oknach — po całym ekranie").tag(EffectPlacement.aboveWindows)
+                    Text("Tylko na pulpicie — pod oknami i ikonami").tag(EffectPlacement.desktopOnly)
+                }
+                .pickerStyle(.radioGroup)
                 Toggle("Ukrywaj nad aplikacjami na pełnym ekranie (filmy, gry)", isOn: $model.hideInFullScreen)
+                    .disabled(model.placement == .desktopOnly)
                 Toggle("Wstrzymuj, gdy Mac pracuje na baterii", isOn: $model.pauseOnBattery)
                 Text("Efekty zawsze wstrzymują się w trybie niskiego zużycia energii i gdy ekran śpi. Nie blokują klikania — przechodzą przez nie wszystkie kliknięcia.")
                     .font(.caption)

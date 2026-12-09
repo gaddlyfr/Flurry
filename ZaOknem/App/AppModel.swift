@@ -42,6 +42,7 @@ final class AppModel {
     var opacity: Double { didSet { save("opacity", opacity); applyEffect() } }
     var hideInFullScreen: Bool { didSet { save("hideInFullScreen", hideInFullScreen); applyEffect() } }
     var pauseOnBattery: Bool { didSet { save("pauseOnBattery", pauseOnBattery); applyEffect() } }
+    var placement: EffectPlacement { didSet { save("placement", placement.rawValue); applyEffect() } }
     var launchAtLogin = SMAppService.mainApp.status == .enabled
 
     @ObservationIgnored let client: WeatherProviding
@@ -66,6 +67,7 @@ final class AppModel {
         opacity = defaults.object(forKey: "opacity") as? Double ?? 0.85
         hideInFullScreen = defaults.object(forKey: "hideInFullScreen") as? Bool ?? true
         pauseOnBattery = defaults.object(forKey: "pauseOnBattery") as? Bool ?? false
+        placement = defaults.string(forKey: "placement").flatMap(EffectPlacement.init(rawValue:)) ?? .aboveWindows
         if let data = defaults.data(forKey: "city") { city = try? JSONDecoder().decode(City.self, from: data) }
         if let data = defaults.data(forKey: "weather") { weather = try? JSONDecoder().decode(CurrentWeather.self, from: data) }
 
@@ -147,7 +149,8 @@ final class AppModel {
 
     func applyEffect() {
         guard !Self.isRunningTests else { return }
-        overlay.apply(.init(effect: activeEffect, strength: strength, slant: slant, opacity: opacity, hideInFullScreen: hideInFullScreen))
+        overlay.apply(.init(effect: activeEffect, strength: strength, slant: slant, opacity: opacity,
+                            hideInFullScreen: hideInFullScreen, placement: placement))
     }
 
     func shutdown() {

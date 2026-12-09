@@ -1,6 +1,34 @@
 import AppKit
 
-/// Przezroczyste okna nad zwykłymi oknami (pod paskiem menu i Dockiem), po jednym na ekran. Nie przechwytują kliknięć.
+/// Gdzie rysować efekty.
+enum EffectPlacement: String, CaseIterable, Identifiable, Sendable {
+    /// Nad oknami (pod paskiem menu i Dockiem).
+    case aboveWindows
+    /// Tylko na pulpicie: nad tapetą, pod ikonami i oknami.
+    case desktopOnly
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .aboveWindows: String(localized: "Na oknach")
+        case .desktopOnly: String(localized: "Tylko pulpit")
+        }
+    }
+
+    /// Poziom okna nakładki.
+    var windowLevel: NSWindow.Level {
+        switch self {
+        case .aboveWindows:
+            .floating
+        case .desktopOnly:
+            // Tuż pod ikonami pulpitu — nad tapetą (także nad tapetą MacGlow).
+            NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) - 1)
+        }
+    }
+}
+
+/// Przezroczyste okna z efektami, po jednym na ekran. Nie przechwytują kliknięć.
 @MainActor
 final class EffectOverlayController {
     struct Configuration: Equatable {
@@ -9,6 +37,7 @@ final class EffectOverlayController {
         var slant: Double = 0
         var opacity: Double = 0.85
         var hideInFullScreen = true
+        var placement: EffectPlacement = .aboveWindows
     }
 
     private var windows: [NSWindow] = []
@@ -16,7 +45,9 @@ final class EffectOverlayController {
     private var screenObserver: NSObjectProtocol?
 
     func apply(_ configuration: Configuration) {
-        let rebuild = windows.isEmpty || configuration.hideInFullScreen != self.configuration.hideInFullScreen
+        let rebuild = windows.isEmpty
+            || configuration.hideInFullScreen != self.configuration.hideInFullScreen
+            || configuration.placement != self.configuration.placement
         self.configuration = configuration
         if configuration.effect == .none && windows.isEmpty { return }
         if rebuild { rebuildWindows() }
@@ -53,9 +84,9 @@ final class EffectOverlayController {
             window.hasShadow = false
             window.ignoresMouseEvents = true
             window.isReleasedWhenClosed = false
-            window.level = .floating
+            window.level = configuration.placement.windowLevel
             // Bez .fullScreenAuxiliary okno nie pojawia się nad aplikacjami na pełnym ekranie (filmy, gry).
-            window.collectionBehavior = configuration.hideInFullScreen
+            window.collectionBehavior = configuration.hideInFullScreen || configuration.placement == .desktopOnly
                 ? [.canJoinAllSpaces, .stationary, .ignoresCycle]
                 : [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
             window.setFrame(screen.frame, display: false)

@@ -128,6 +128,15 @@ struct MenuView: View {
                     }
                 }
 
+                Picker("Gdzie", selection: $model.placement) {
+                    ForEach(EffectPlacement.allCases) { placement in
+                        Text(placement.title).tag(placement)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .accessibilityLabel(Text("Gdzie pokazywać efekty"))
+
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Intensywność").font(.caption).foregroundStyle(Theme.Colors.textSecondary)
                     Slider(value: $model.strength, in: 0.3...2)

@@ -59,7 +59,7 @@ struct EmitterSpec: Equatable {
                     birthRate: rate,
                     velocity: velocity, velocityRange: velocity * 0.45,
                     lifetime: Float((screen.height + 120) / (velocity * 0.55)),
-                    scale: near ? 0.55 : 0.28, scaleRange: near ? 0.3 : 0.12,
+                    scale: near ? 0.32 : 0.17, scaleRange: near ? 0.14 : 0.06,
                     alpha: near ? 0.95 : 0.6,
                     longitude: down + CGFloat(slant) * 0.55, emissionRange: 0.25,
                     xAcceleration: CGFloat(slant) * (near ? 28 : 14), yAcceleration: -4,
@@ -70,18 +70,23 @@ struct EmitterSpec: Equatable {
 
         case .rain, .storm:
             let isStorm: Bool = { if case .storm = effect { return true }; return false }()
-            let velocity: CGFloat = isStorm ? 1150 : 900
+            // Krople startują wolniej i przyspieszają w dół (grawitacja) — naturalniej i zawsze przelatują cały ekran.
+            let velocity: CGFloat = isStorm ? 420 : 320
+            let velocityRange = velocity * 0.25
+            let gravity: CGFloat = isStorm ? 2600 : 2200
             let angle = CGFloat(slant) * (isStorm ? 0.45 : 0.32)
             let rate = Float(isStorm ? 1100 : 800) * Float(intensity) * widthFactor
+            let lifetime = fallTime(distance: screen.height + 160, velocity: velocity - velocityRange, gravity: gravity) * 1.25
             return [EmitterSpec(
                 particle: .raindrop(slant: Double(angle)), source: .top,
                 birthRate: rate,
-                velocity: velocity, velocityRange: velocity * 0.2,
-                lifetime: Float((screen.height + 200) / (velocity * 0.8)),
-                scale: 0.6, scaleRange: 0.25,
+                velocity: velocity, velocityRange: velocityRange,
+                lifetime: Float(lifetime),
+                scale: 0.6, scaleRange: 0.2,
                 alpha: isStorm ? 0.7 : 0.6,
                 longitude: down + angle, emissionRange: 0.02,
-                xAcceleration: 0, yAcceleration: 0,
+                // Przyspieszenie w kierunku lotu (z przechyłem wiatru).
+                xAcceleration: sin(angle) * gravity, yAcceleration: -cos(angle) * gravity,
                 spin: 0, spinRange: 0
             )]
 
@@ -98,6 +103,19 @@ struct EmitterSpec: Equatable {
                 spin: 0, spinRange: 0.05
             )]
         }
+    }
+
+    /// Czas spadku na zadaną odległość przy prędkości początkowej i przyspieszeniu: d = v·t + ½·g·t².
+    static func fallTime(distance: CGFloat, velocity: CGFloat, gravity: CGFloat) -> CGFloat {
+        guard gravity > 0 else { return distance / max(velocity, 1) }
+        return (-velocity + (velocity * velocity + 2 * gravity * distance).squareRoot()) / gravity
+    }
+
+    /// Najkrótsza droga cząsteczki w dół (najwolniejsza i najkrócej żyjąca) — do sprawdzenia, czy przeleci ekran.
+    var minimumFallDistance: CGFloat {
+        let time = CGFloat(lifetime) * 0.85 // lifetimeRange = 15%
+        let speed = velocity - velocityRange
+        return speed * time * cos(longitude + .pi / 2) - 0.5 * yAcceleration * time * time
     }
 
     /// Czy przy burzy pokazywać błyski.

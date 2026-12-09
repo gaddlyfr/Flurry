@@ -103,12 +103,33 @@ final class EmitterSpecTests: XCTestCase {
         for spec in specs {
             XCTAssertEqual(spec.longitude, -.pi / 2, accuracy: 0.0001, "Prosto w dół bez wiatru")
             XCTAssertEqual(spec.source, .top)
-            // Najwolniejszy płatek musi zdążyć przelecieć cały ekran.
-            XCTAssertGreaterThanOrEqual(CGFloat(spec.lifetime) * (spec.velocity - spec.velocityRange), screen.height * 0.9)
+            XCTAssertLessThanOrEqual(spec.scale + spec.scaleRange, 0.5, "Płatki nie za duże")
         }
         let near = try XCTUnwrap(specs.max { $0.scale < $1.scale })
         let far = try XCTUnwrap(specs.min { $0.scale < $1.scale })
         XCTAssertGreaterThan(near.velocity, far.velocity, "Bliższe płatki szybsze — głębia")
+    }
+
+    /// Regresja: deszcz był widoczny tylko u góry ekranu. Najwolniejsza, najkrócej żyjąca cząsteczka
+    /// musi przelecieć cały ekran (od źródła 40 pt nad górną krawędzią do dołu) — dla każdego efektu i wysokości.
+    func testEveryParticleCrossesWholeScreen() {
+        for height in [CGFloat(600), 900, 982, 1440, 2160] {
+            let size = CGSize(width: 1440, height: height)
+            for effect in [ScreenEffect.rain(intensity: 0.35), .rain(intensity: 1), .storm(intensity: 1), .snow(intensity: 0.35), .snow(intensity: 1)] {
+                for slant in [-1.0, 0, 1] {
+                    for spec in EmitterSpec.specs(for: effect, screen: size, strength: 1, slant: slant) {
+                        XCTAssertGreaterThanOrEqual(spec.minimumFallDistance, height + 40, "\(effect) wysokość \(height) wiatr \(slant)")
+                    }
+                }
+            }
+        }
+    }
+
+    func testRainAcceleratesDownward() throws {
+        let spec = try XCTUnwrap(EmitterSpec.specs(for: .rain(intensity: 1), screen: screen, strength: 1, slant: 0).first)
+        XCTAssertLessThan(spec.yAcceleration, -1000, "Grawitacja w dół")
+        XCTAssertEqual(spec.xAcceleration, 0, accuracy: 0.001)
+        XCTAssertEqual(EmitterSpec.fallTime(distance: 1000, velocity: 0, gravity: 2000), 1, accuracy: 0.0001)
     }
 
     func testIntensityStrengthAndScreenWidthScaleDensity() {
