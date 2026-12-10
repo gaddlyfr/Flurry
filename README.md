@@ -27,7 +27,7 @@ Flurry co 15 minut sprawdza pogodę w Twoim mieście i pokazuje ją na ekranie, 
 
 - **Prognoza na najbliższe godziny:** w okienku z paska menu zapowiedź typu „Za ~2 h zacznie padać śnieg” i pasek z temperaturą i szansą opadu na 6 godzin.
 - **Pory roku:** jesienią przy wietrze lecą liście, a w słoneczny dzień pojawiają się delikatne refleksy światła (można wyłączyć).
-- **Aktualizacje i język:** raz dziennie sprawdza na GitHubie, czy jest nowa wersja, a przycisk **Zainstaluj** podmienia aplikację jednym kliknięciem (stara trafia do Kosza; sprawdzanie można wyłączyć); interfejs po polsku i po angielsku.
+- **Aktualizacje i język:** raz dziennie sprawdza na GitHubie, czy jest nowa wersja, a nowa wersja **instaluje się sama** i aplikacja uruchamia się ponownie (stara trafia do Kosza; można wyłączyć); interfejs po polsku i po angielsku.
 - **Wiatr przechyla opady:** wiatr z zachodu znosi krople i płatki w prawo, ze wschodu w lewo, a im mocniej wieje, tym bardziej ukośnie.
 - **W pasku menu** widać ikonę pogody i temperaturę. Po kliknięciu: szczegóły, włącznik efektów, intensywność, widoczność i **podgląd** każdego efektu (❄️ 🌧️ ⛈️ 🌫️), nawet gdy nie pada.
 - **Oszczędzanie energii:**
