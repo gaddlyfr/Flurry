@@ -261,6 +261,16 @@
         }
       }
     },
+    "Instalowanie…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installing…"
+          }
+        }
+      }
+    },
     "Intensywność": {
       "localizations": {
         "en": {
@@ -381,6 +391,16 @@
         }
       }
     },
+    "Nie udało się podmienić aplikacji: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't replace the app: %@"
+          }
+        }
+      }
+    },
     "Nie udało się sprawdzić aktualizacji.": {
       "localizations": {
         "en": {
@@ -421,6 +441,46 @@
         }
       }
     },
+    "Paczka ma inną wersję (%@).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The package has a different version (%@)."
+          }
+        }
+      }
+    },
+    "Paczka nie pochodzi z GitHuba.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The package isn't from GitHub."
+          }
+        }
+      }
+    },
+    "Paczka zawiera inną aplikację (%@).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The package contains a different app (%@)."
+          }
+        }
+      }
+    },
+    "Pobieranie…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading…"
+          }
+        }
+      }
+    },
     "Pobierz": {
       "localizations": {
         "en": {
@@ -437,6 +497,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Download %@"
+          }
+        }
+      }
+    },
+    "Pobierze nową wersję, podmieni aplikację i uruchomi ją ponownie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloads the new version, replaces the app and relaunches it"
           }
         }
       }
@@ -461,6 +531,16 @@
         }
       }
     },
+    "Podpis aplikacji w paczce jest nieprawidłowy.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app signature in the package is invalid."
+          }
+        }
+      }
+    },
     "Pogoda na ekranie": {
       "localizations": {
         "en": {
@@ -477,6 +557,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The weather refreshes every 15 minutes and when the Mac wakes."
+          }
+        }
+      }
+    },
+    "Ponowne uruchamianie…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relaunching…"
           }
         }
       }
@@ -531,12 +621,33 @@
         }
       }
     },
+    "Sprawdzanie łączy się tylko z publicznym API GitHuba. Aktualizacja instaluje się dopiero po kliknięciu „Zainstaluj” — stara wersja trafia do Kosza.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking only connects to GitHub's public API. An update installs only when you click “Install” — the old version goes to the Trash."
+          }
+        }
+      }
+    },
     "Sprawdzanie łączy się tylko z publicznym API GitHuba; nic nie jest pobierane ani instalowane samo.": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Checking only contacts GitHub's public API; nothing is downloaded or installed automatically."
+          }
+        }
+      }
+    },
+    "Sprawdzanie…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifying…"
           }
         }
       }
@@ -641,6 +752,16 @@
         }
       }
     },
+    "W paczce nie ma aplikacji.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The package contains no app."
+          }
+        }
+      }
+    },
     "Wersja %@": {
       "localizations": {
         "en": {
@@ -697,6 +818,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Expect %2$@ in ~%1$lld h."
+          }
+        }
+      }
+    },
+    "Zainstaluj": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install"
+          }
+        }
+      }
+    },
+    "Zainstaluj %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install %@"
           }
         }
       }
