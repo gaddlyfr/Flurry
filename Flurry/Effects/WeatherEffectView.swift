@@ -3,7 +3,9 @@ import QuartzCore
 
 /// Widok z warstwami CAEmitterLayer — cząsteczki renderuje serwer Core Animation (GPU), nie nasz proces.
 final class WeatherEffectView: NSView {
-    private var emitters: [CAEmitterLayer] = []
+    private(set) var emitters: [CAEmitterLayer] = []
+    /// Parametry, z którymi zbudowano bieżące warstwy (do płynnej zmiany bez restartu).
+    private(set) var builtSpecs: [EmitterSpec] = []
     private let flashLayer = CALayer()
     private var lightningTimer: Timer?
     private var current: (effect: ScreenEffect, strength: Double, slant: Double)?
@@ -33,10 +35,19 @@ final class WeatherEffectView: NSView {
         }
     }
 
-    /// Ustawia efekt. Stare cząsteczki dolatują do końca (płynne przejście), nowe startują od góry.
+    /// Ustawia efekt. Ten sam rodzaj opadów (np. śnieg słabszy/mocniejszy, inny wiatr) zmienia się płynnie,
+    /// bez restartu; nowy rodzaj zaczyna od razu z cząsteczkami na całym ekranie, a stare dolatują do końca.
     func apply(effect: ScreenEffect, strength: Double, slant: Double, force: Bool = false) {
         if !force, let current, current.effect == effect, current.strength == strength, current.slant == slant { return }
         current = (effect, strength, slant)
+
+        let specs = EmitterSpec.specs(for: effect, screen: bounds.size, strength: strength, slant: slant)
+        if !force, bounds.size == builtForSize, EmitterSpec.canUpdateInPlace(from: builtSpecs, to: specs) {
+            for (emitter, spec) in zip(emitters, specs) { update(emitter, with: spec) }
+            builtSpecs = specs
+            updateLightning(EmitterSpec.hasLightning(effect))
+            return
+        }
 
         for old in emitters {
             old.birthRate = 0
@@ -46,7 +57,7 @@ final class WeatherEffectView: NSView {
         emitters = []
 
         builtForSize = bounds.size
-        let specs = EmitterSpec.specs(for: effect, screen: bounds.size, strength: strength, slant: slant)
+        builtSpecs = specs
         for spec in specs {
             let emitter = makeEmitter(spec)
             layer?.insertSublayer(emitter, below: flashLayer)
@@ -90,8 +101,28 @@ final class WeatherEffectView: NSView {
         cell.spinRange = spec.spinRange
         cell.color = CGColor(red: 1, green: 1, blue: 1, alpha: CGFloat(spec.alpha))
         cell.alphaRange = (spec.particle == .fogBlob || spec.particle == .glint) ? 0.03 : 0.2
+        cell.name = "particle"
         emitter.emitterCells = [cell]
+        // Start „z przeszłości”: Core Animation dosymulowuje cząsteczki, więc opady od razu wypełniają cały ekran
+        // (zamiast schodzić od góry przez kilkadziesiąt sekund po każdym uruchomieniu i wybudzeniu).
+        if spec.source == .top {
+            emitter.beginTime = CACurrentMediaTime() - CFTimeInterval(spec.lifetime)
+        }
         return emitter
+    }
+
+    /// Płynna zmiana parametrów istniejącej warstwy (siła opadów, wiatr) — bez restartu opadów.
+    private func update(_ emitter: CAEmitterLayer, with spec: EmitterSpec) {
+        let values: [(String, Any)] = [
+            ("birthRate", spec.birthRate), ("velocity", spec.velocity), ("velocityRange", spec.velocityRange),
+            ("lifetime", spec.lifetime), ("lifetimeRange", spec.lifetime * 0.15),
+            ("emissionLongitude", spec.longitude), ("emissionRange", spec.emissionRange),
+            ("xAcceleration", spec.xAcceleration), ("yAcceleration", spec.yAcceleration),
+            ("color", CGColor(red: 1, green: 1, blue: 1, alpha: CGFloat(spec.alpha))),
+        ]
+        for (key, value) in values {
+            emitter.setValue(value, forKeyPath: "emitterCells.particle.\(key)")
+        }
     }
 
     // MARK: Błyskawice

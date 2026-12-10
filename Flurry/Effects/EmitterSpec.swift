@@ -60,7 +60,8 @@ struct EmitterSpec: Equatable {
                     particle: .snowflake, source: .top,
                     birthRate: rate,
                     velocity: velocity, velocityRange: velocity * 0.45,
-                    lifetime: Float((screen.height + 120) / (velocity * 0.55)),
+                    lifetime: Float(snowLifetime(height: screen.height, velocity: velocity, velocityRange: velocity * 0.45,
+                                           tilt: abs(CGFloat(slant)) * 0.55, emissionRange: 0.25)),
                     scale: near ? 0.32 : 0.17, scaleRange: near ? 0.14 : 0.06,
                     alpha: near ? 0.95 : 0.6,
                     longitude: down + CGFloat(slant) * 0.55, emissionRange: 0.25,
@@ -141,6 +142,29 @@ struct EmitterSpec: Equatable {
         }
     }
 
+    /// Czas życia płatka: najwolniejszy płatek lecący najbardziej ukośnie (wiatr + rozrzut kąta) i żyjący najkrócej
+    /// (−15%) musi przelecieć cały ekran z zapasem.
+    static func snowLifetime(height: CGFloat, velocity: CGFloat, velocityRange: CGFloat, tilt: CGFloat, emissionRange: CGFloat) -> CGFloat {
+        let slowestDown = max((velocity - velocityRange) * cos(min(tilt + emissionRange, 1.2)), 8)
+        return (height + 160) / slowestDown / 0.85
+    }
+
+    /// Czy zmianę efektu da się zrobić płynnie na istniejących warstwach (ten sam rodzaj i liczba warstw).
+    static func canUpdateInPlace(from old: [EmitterSpec], to new: [EmitterSpec]) -> Bool {
+        !old.isEmpty && old.count == new.count
+            && zip(old, new).allSatisfy { sameKind($0.particle, $1.particle) && $0.source == $1.source }
+    }
+
+    private static func sameKind(_ a: Particle, _ b: Particle) -> Bool {
+        switch (a, b) {
+        case (.snowflake, .snowflake), (.fogBlob, .fogBlob), (.glint, .glint): true
+        case let (.leaf(x), .leaf(y)): x == y
+        // Obrazek kropli zależy od przechyłu — inny przechył wymaga nowej warstwy.
+        case let (.raindrop(x), .raindrop(y)): x == y
+        default: false
+        }
+    }
+
     /// Czas spadku na zadaną odległość przy prędkości początkowej i przyspieszeniu: d = v·t + ½·g·t².
     static func fallTime(distance: CGFloat, velocity: CGFloat, gravity: CGFloat) -> CGFloat {
         guard gravity > 0 else { return distance / max(velocity, 1) }
@@ -151,7 +175,9 @@ struct EmitterSpec: Equatable {
     var minimumFallDistance: CGFloat {
         let time = CGFloat(lifetime) * 0.85 // lifetimeRange = 15%
         let speed = velocity - velocityRange
-        return speed * time * cos(longitude + .pi / 2) - 0.5 * yAcceleration * time * time
+        // Najbardziej ukośny kierunek w stożku emisji.
+        let angle = min(abs(longitude + .pi / 2) + emissionRange, .pi / 2)
+        return speed * time * cos(angle) - 0.5 * yAcceleration * time * time
     }
 
     /// Czy przy burzy pokazywać błyski.
