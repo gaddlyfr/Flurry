@@ -91,7 +91,7 @@ final class WeatherEffectView: NSView {
         cell.lifetimeRange = spec.lifetime * 0.15
         cell.velocity = spec.velocity
         cell.velocityRange = spec.velocityRange
-        cell.emissionLongitude = spec.longitude
+        cell.emissionLongitude = spec.emissionLongitude
         cell.emissionRange = spec.emissionRange
         cell.xAcceleration = spec.xAcceleration
         cell.yAcceleration = spec.yAcceleration
@@ -116,7 +116,7 @@ final class WeatherEffectView: NSView {
         let values: [(String, Any)] = [
             ("birthRate", spec.birthRate), ("velocity", spec.velocity), ("velocityRange", spec.velocityRange),
             ("lifetime", spec.lifetime), ("lifetimeRange", spec.lifetime * 0.15),
-            ("emissionLongitude", spec.longitude), ("emissionRange", spec.emissionRange),
+            ("emissionLongitude", spec.emissionLongitude), ("emissionRange", spec.emissionRange),
             ("xAcceleration", spec.xAcceleration), ("yAcceleration", spec.yAcceleration),
             ("color", CGColor(red: 1, green: 1, blue: 1, alpha: CGFloat(spec.alpha))),
         ]

@@ -101,7 +101,7 @@ final class EmitterSpecTests: XCTestCase {
         let specs = EmitterSpec.specs(for: .snow(intensity: 1), screen: screen, strength: 1, slant: 0)
         XCTAssertEqual(specs.count, 2)
         for spec in specs {
-            XCTAssertEqual(spec.longitude, EmitterSpec.down, accuracy: 0.0001, "Prosto w dół bez wiatru")
+            XCTAssertEqual(spec.longitude, -.pi / 2, accuracy: 0.0001, "Prosto w dół bez wiatru")
             XCTAssertEqual(spec.source, .top)
             XCTAssertLessThanOrEqual(spec.scale + spec.scaleRange, 0.5, "Płatki nie za duże")
         }
@@ -146,10 +146,10 @@ final class EmitterSpecTests: XCTestCase {
     func testWindTiltsRain() throws {
         let right = try XCTUnwrap(EmitterSpec.specs(for: .rain(intensity: 1), screen: screen, strength: 1, slant: 1).first)
         let left = try XCTUnwrap(EmitterSpec.specs(for: .rain(intensity: 1), screen: screen, strength: 1, slant: -1).first)
-        XCTAssertGreaterThan(EmitterSpec.screenDirection(longitude: right.longitude).right, 0, "Wiatr z zachodu — w prawo")
-        XCTAssertLessThan(EmitterSpec.screenDirection(longitude: left.longitude).right, 0)
+        XCTAssertGreaterThan(right.longitude, -.pi / 2, "W prawo (przeciwnie do ruchu wskazówek w układzie z osią Y w górę)")
+        XCTAssertLessThan(left.longitude, -.pi / 2)
         if case let .raindrop(slant) = right.particle {
-            XCTAssertEqual(CGFloat(slant), right.longitude - EmitterSpec.down, accuracy: 0.0001, "Smuga obrócona zgodnie z torem kropli")
+            XCTAssertEqual(CGFloat(slant), right.longitude + .pi / 2, accuracy: 0.0001, "Smuga obrócona zgodnie z torem kropli")
         } else {
             XCTFail("Kropla")
         }

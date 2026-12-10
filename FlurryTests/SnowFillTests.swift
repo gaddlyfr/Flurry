@@ -44,7 +44,7 @@ final class SnowFillTests: XCTestCase {
     }
 }
 
-/// Konwencja kąta emisji na macOS (oś Y w dół) — sprawdzona pomiarem na ekranie 2026-12-10.
+/// Kierunki lotu (zwykły układ) i przeliczenie na kąt Core Animation — zmierzone na ekranie 2026-12-10.
 final class EmissionDirectionTests: XCTestCase {
     func testFallingEffectsStartDownward() {
         let size = CGSize(width: 1440, height: 900)
@@ -69,8 +69,44 @@ final class EmissionDirectionTests: XCTestCase {
         XCTAssertLessThan(EmitterSpec.screenDirection(longitude: west.longitude).right, -0.9)
     }
 
+    /// Pomiary: emiter-linia z kątem CA 0 → płatki w dół (równo na całym ekranie), +0,4 → w dół i w prawo
+    /// (bok/dół = tan 0,4); emiter-prostokąt z kątem 0 → w prawo, π/2 → w górę.
+    func testCoreAnimationAngleMatchesMeasurements() {
+        let size = CGSize(width: 1440, height: 900)
+        for spec in EmitterSpec.specs(for: .snow(intensity: 1), screen: size, strength: 1, slant: 0) {
+            XCTAssertEqual(spec.emissionLongitude, 0, accuracy: 0.0001, "Linia: 0 = w dół")
+        }
+        for spec in EmitterSpec.specs(for: .rain(intensity: 1), screen: size, strength: 1, slant: 1) {
+            XCTAssertGreaterThan(spec.emissionLongitude, 0, "Linia: dodatni kąt = w prawo")
+        }
+        let fog = EmitterSpec.specs(for: .fog(intensity: 1), screen: size, strength: 1, slant: 0.5)[0]
+        XCTAssertEqual(fog.emissionLongitude, 0, accuracy: 0.0001, "Prostokąt: 0 = w prawo")
+        let glint = EmitterSpec.specs(for: .sunshine(intensity: 1), screen: size, strength: 1, slant: 0)[0]
+        XCTAssertEqual(glint.emissionLongitude, .pi / 2, accuracy: 0.0001, "Prostokąt: π/2 = w górę")
+    }
+
     func testGlintsRise() {
         let spec = EmitterSpec.specs(for: .sunshine(intensity: 1), screen: CGSize(width: 1440, height: 900), strength: 1, slant: 0)[0]
         XCTAssertLessThan(EmitterSpec.screenDirection(longitude: spec.longitude).down, 0)
+    }
+}
+
+final class StraightFallTests: XCTestCase {
+    /// Śnieg i deszcz zawsze lecą w dół — nawet przy najsilniejszym wietrze przesunięcie w bok na całej wysokości
+    /// ekranu to najwyżej kilka procent (lekki przechył, bez narastającego dryfu).
+    func testSnowAndRainFallStraightDownInStrongWind() {
+        let size = CGSize(width: 1440, height: 900)
+        for effect: ScreenEffect in [.snow(intensity: 1), .rain(intensity: 1), .storm(intensity: 1)] {
+            for slant in [-1.0, 1.0] {
+                for spec in EmitterSpec.specs(for: effect, screen: size, strength: 1, slant: slant) {
+                    let tilt = abs(spec.longitude - EmitterSpec.down)
+                    XCTAssertLessThanOrEqual(tilt, 0.08, "\(effect): przechył najwyżej ~4°")
+                    XCTAssertLessThanOrEqual(tan(tilt) * size.height, size.height * 0.08, "\(effect): w bok najwyżej 8% wysokości")
+                    if case .snowflake = spec.particle {
+                        XCTAssertEqual(spec.xAcceleration, 0, "Śnieg bez przyspieszenia w bok")
+                    }
+                }
+            }
+        }
     }
 }

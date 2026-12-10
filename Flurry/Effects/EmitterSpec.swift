@@ -29,9 +29,9 @@ struct EmitterSpec: Equatable {
     var scale: CGFloat
     var scaleRange: CGFloat
     var alpha: Float
-    /// Kierunek startu w radianach (`emissionLongitude`). Uwaga: w tej warstwie na macOS kierunek emisji jest
-    /// obrócony o 180° względem przyspieszeń: π/2 = w dół, 0 = w lewo, π = w prawo; większy kąt od π/2 = bardziej
-    /// w prawo (zmierzone na ekranie 2026-12-10 — wcześniej -π/2 wysyłało płatki w górę, poza ekran).
+    /// Kierunek lotu na ekranie w radianach, w zwykłym układzie (oś Y w górę): 0 = w prawo, π/2 = w górę, -π/2 = w dół.
+    /// `WeatherEffectView` przelicza go na `emissionLongitude` — dla emitera-linii Core Animation liczy kąt
+    /// obrócony o 90° (0 = w dół). Zmierzone na ekranie 2026-12-10.
     /// Przyspieszenia (`xAcceleration`, `yAcceleration`) są w zwykłym układzie warstwy: ujemne Y = w dół.
     var longitude: CGFloat
     var emissionRange: CGFloat
@@ -40,16 +40,27 @@ struct EmitterSpec: Equatable {
     var spin: CGFloat
     var spinRange: CGFloat
 
-    /// Kąty emisji w konwencji zmierzonej na ekranie (patrz `longitude`).
-    static let down = CGFloat.pi / 2
-    static let up = -CGFloat.pi / 2
-    static let right = CGFloat.pi
-    static let left: CGFloat = 0
+    /// Kierunki na ekranie (patrz `longitude`).
+    static let down = -CGFloat.pi / 2
+    static let up = CGFloat.pi / 2
+    static let right: CGFloat = 0
+    static let left = CGFloat.pi
 
-    /// Kierunek startu na ekranie (x w prawo, y w dół) dla kąta emisji.
+    /// Kierunek lotu na ekranie (x w prawo, y w dół).
     static func screenDirection(longitude: CGFloat) -> (right: CGFloat, down: CGFloat) {
-        (-cos(longitude), sin(longitude))
+        (cos(longitude), -sin(longitude))
     }
+
+    /// `emissionLongitude` dla Core Animation: emiter-linia liczy kąt od kierunku „w dół” (0 = w dół, + = w prawo),
+    /// emiter-prostokąt — zwykle (0 = w prawo, π/2 = w górę). Zmierzone na ekranie 2026-12-10.
+    var emissionLongitude: CGFloat {
+        source == .top ? longitude + .pi / 2 : longitude
+    }
+
+    /// Największy przechył śniegu i deszczu od wiatru (radiany, ok. 4°) — opady zawsze lecą w dół,
+    /// wiatr tylko lekko je pochyla. Bez narastającego dryfu w bok.
+    static let maxSnowTilt: CGFloat = 0.07
+    static let maxRainTilt: CGFloat = 0.06
 
     /// Referencyjna szerokość ekranu, do której skalujemy gęstość.
     static let referenceWidth: CGFloat = 1440
@@ -75,11 +86,12 @@ struct EmitterSpec: Equatable {
                     birthRate: rate,
                     velocity: velocity, velocityRange: velocity * 0.45,
                     lifetime: Float(snowLifetime(height: screen.height, velocity: velocity, velocityRange: velocity * 0.45,
-                                           tilt: abs(CGFloat(slant)) * 0.55, emissionRange: 0.25)),
+                                           tilt: abs(CGFloat(slant)) * maxSnowTilt, emissionRange: 0.12)),
                     scale: near ? 0.32 : 0.17, scaleRange: near ? 0.14 : 0.06,
                     alpha: near ? 0.95 : 0.6,
-                    longitude: down + CGFloat(slant) * 0.55, emissionRange: 0.25,
-                    xAcceleration: CGFloat(slant) * (near ? 28 : 14), yAcceleration: -4,
+                    // Lekki rozrzut kąta daje naturalne kołysanie; wiatr tylko delikatnie pochyla, bez przyspieszenia w bok.
+                    longitude: down + CGFloat(slant) * maxSnowTilt, emissionRange: 0.12,
+                    xAcceleration: 0, yAcceleration: -4,
                     spin: 0, spinRange: 1.6
                 )
             }
@@ -91,7 +103,7 @@ struct EmitterSpec: Equatable {
             let velocity: CGFloat = isStorm ? 420 : 320
             let velocityRange = velocity * 0.25
             let gravity: CGFloat = isStorm ? 2600 : 2200
-            let angle = CGFloat(slant) * (isStorm ? 0.45 : 0.32)
+            let angle = CGFloat(slant) * maxRainTilt
             let rate = Float(isStorm ? 1100 : 800) * Float(intensity) * widthFactor
             let lifetime = fallTime(distance: screen.height + 160, velocity: velocity - velocityRange, gravity: gravity) * 1.25
             return [EmitterSpec(
