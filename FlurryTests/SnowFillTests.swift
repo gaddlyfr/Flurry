@@ -43,3 +43,34 @@ final class SnowFillTests: XCTestCase {
         XCTAssertNotEqual(view.emitters.map(ObjectIdentifier.init), first, "Inny rodzaj opadów — nowe warstwy")
     }
 }
+
+/// Konwencja kąta emisji na macOS (oś Y w dół) — sprawdzona pomiarem na ekranie 2026-12-10.
+final class EmissionDirectionTests: XCTestCase {
+    func testFallingEffectsStartDownward() {
+        let size = CGSize(width: 1440, height: 900)
+        let effects: [ScreenEffect] = [.snow(intensity: 1), .rain(intensity: 1), .storm(intensity: 1), .leaves(intensity: 1)]
+        for effect in effects {
+            for slant in [-1.0, 0, 1] {
+                for spec in EmitterSpec.specs(for: effect, screen: size, strength: 1, slant: slant) {
+                    let direction = EmitterSpec.screenDirection(longitude: spec.longitude)
+                    XCTAssertGreaterThan(direction.down, 0.5, "\(effect) startuje w dół (wiatr \(slant))")
+                    if slant > 0 { XCTAssertGreaterThan(direction.right, 0, "Wiatr z zachodu przechyla w prawo") }
+                    if slant < 0 { XCTAssertLessThan(direction.right, 0) }
+                }
+            }
+        }
+    }
+
+    func testFogDriftsWithWind() {
+        let size = CGSize(width: 1440, height: 900)
+        let east = EmitterSpec.specs(for: .fog(intensity: 1), screen: size, strength: 1, slant: 0.5)[0]
+        let west = EmitterSpec.specs(for: .fog(intensity: 1), screen: size, strength: 1, slant: -0.5)[0]
+        XCTAssertGreaterThan(EmitterSpec.screenDirection(longitude: east.longitude).right, 0.9)
+        XCTAssertLessThan(EmitterSpec.screenDirection(longitude: west.longitude).right, -0.9)
+    }
+
+    func testGlintsRise() {
+        let spec = EmitterSpec.specs(for: .sunshine(intensity: 1), screen: CGSize(width: 1440, height: 900), strength: 1, slant: 0)[0]
+        XCTAssertLessThan(EmitterSpec.screenDirection(longitude: spec.longitude).down, 0)
+    }
+}

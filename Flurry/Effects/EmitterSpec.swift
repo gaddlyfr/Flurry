@@ -29,13 +29,27 @@ struct EmitterSpec: Equatable {
     var scale: CGFloat
     var scaleRange: CGFloat
     var alpha: Float
-    /// Kierunek lotu w radianach (układ Core Animation: oś Y w górę, -π/2 = w dół).
+    /// Kierunek startu w radianach (`emissionLongitude`). Uwaga: w tej warstwie na macOS kierunek emisji jest
+    /// obrócony o 180° względem przyspieszeń: π/2 = w dół, 0 = w lewo, π = w prawo; większy kąt od π/2 = bardziej
+    /// w prawo (zmierzone na ekranie 2026-12-10 — wcześniej -π/2 wysyłało płatki w górę, poza ekran).
+    /// Przyspieszenia (`xAcceleration`, `yAcceleration`) są w zwykłym układzie warstwy: ujemne Y = w dół.
     var longitude: CGFloat
     var emissionRange: CGFloat
     var xAcceleration: CGFloat
     var yAcceleration: CGFloat
     var spin: CGFloat
     var spinRange: CGFloat
+
+    /// Kąty emisji w konwencji zmierzonej na ekranie (patrz `longitude`).
+    static let down = CGFloat.pi / 2
+    static let up = -CGFloat.pi / 2
+    static let right = CGFloat.pi
+    static let left: CGFloat = 0
+
+    /// Kierunek startu na ekranie (x w prawo, y w dół) dla kąta emisji.
+    static func screenDirection(longitude: CGFloat) -> (right: CGFloat, down: CGFloat) {
+        (-cos(longitude), sin(longitude))
+    }
 
     /// Referencyjna szerokość ekranu, do której skalujemy gęstość.
     static let referenceWidth: CGFloat = 1440
@@ -45,7 +59,7 @@ struct EmitterSpec: Equatable {
         guard intensity > 0.01, screen.width > 0, screen.height > 0 else { return [] }
         let widthFactor = Float(screen.width / referenceWidth)
         let slant = min(max(slant, -1), 1)
-        let down = -CGFloat.pi / 2
+        let down = Self.down
 
         switch effect {
         case .none:
@@ -122,7 +136,7 @@ struct EmitterSpec: Equatable {
                 lifetime: 16,
                 scale: 1.4, scaleRange: 0.8,
                 alpha: Float(0.10 * intensity),
-                longitude: .pi / 2, emissionRange: 1.2,
+                longitude: Self.up, emissionRange: 1.2,
                 xAcceleration: 0, yAcceleration: 0,
                 spin: 0, spinRange: 0
             )]
@@ -135,7 +149,7 @@ struct EmitterSpec: Equatable {
                 lifetime: 26,
                 scale: 3.2, scaleRange: 1.2,
                 alpha: Float(0.08 + 0.08 * intensity),
-                longitude: slant >= 0 ? 0 : .pi, emissionRange: 0.3,
+                longitude: slant >= 0 ? Self.right : Self.left, emissionRange: 0.3,
                 xAcceleration: 0, yAcceleration: 0,
                 spin: 0, spinRange: 0.05
             )]
@@ -175,9 +189,10 @@ struct EmitterSpec: Equatable {
     var minimumFallDistance: CGFloat {
         let time = CGFloat(lifetime) * 0.85 // lifetimeRange = 15%
         let speed = velocity - velocityRange
-        // Najbardziej ukośny kierunek w stożku emisji.
-        let angle = min(abs(longitude + .pi / 2) + emissionRange, .pi / 2)
-        return speed * time * cos(angle) - 0.5 * yAcceleration * time * time
+        // Najbardziej ukośny kierunek w stożku emisji (najmniejsza składowa w dół).
+        let worst = [longitude - emissionRange, longitude + emissionRange]
+            .map { Self.screenDirection(longitude: $0).down }.min() ?? 0
+        return speed * time * worst - 0.5 * yAcceleration * time * time
     }
 
     /// Czy przy burzy pokazywać błyski.
