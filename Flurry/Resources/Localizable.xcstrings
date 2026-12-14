@@ -191,7 +191,18 @@
         }
       }
     },
+    "Efekty pory roku": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seasonal effects"
+          }
+        }
+      }
+    },
     "Efekty pory roku (jesienne liście przy wietrze, refleksy w słoneczny dzień)": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -211,7 +222,18 @@
         }
       }
     },
+    "Filmy, gry i prezentacje zostają czyste.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movies, games and presentations stay clear."
+          }
+        }
+      }
+    },
     "Flurry": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -222,6 +244,7 @@
       }
     },
     "Gdzie": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -297,6 +320,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Intensity"
+          }
+        }
+      }
+    },
+    "Jesienne liście przy wietrze, refleksy w słoneczny dzień.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autumn leaves in the wind, light glints on sunny days."
           }
         }
       }
@@ -804,7 +837,18 @@
         }
       }
     },
+    "Ukrywaj nad aplikacjami na pełnym ekranie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide over full-screen apps"
+          }
+        }
+      }
+    },
     "Ukrywaj nad aplikacjami na pełnym ekranie (filmy, gry)": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
