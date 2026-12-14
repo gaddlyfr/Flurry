@@ -6,27 +6,26 @@ struct SettingsView: View {
     var body: some View {
         @Bindable var model = model
         VStack(alignment: .leading, spacing: Theme.Spacing.l) {
-            HStack(spacing: Theme.Spacing.s) {
-                Image(systemName: "snowflake")
-                    .font(.largeTitle.weight(.semibold))
-                    .foregroundStyle(Theme.accentGradient)
-                VStack(alignment: .leading) {
-                    Text("Flurry").font(.largeTitle.weight(.bold)).foregroundStyle(Theme.Colors.textPrimary)
-                    Text("Na ekranie pada to, co za oknem").foregroundStyle(Theme.Colors.textSecondary)
-                }
-            }
+            AppHeader("Flurry", subtitle: "Na ekranie pada to, co za oknem")
+                .padding(.bottom, Theme.Spacing.xs)
 
             VStack(alignment: .leading, spacing: Theme.Spacing.m) {
-                Label("Efekty", systemImage: "cloud.snow").font(.headline)
-                Picker("Gdzie pokazywać", selection: $model.placement) {
-                    Text("Na oknach — po całym ekranie").tag(EffectPlacement.aboveWindows)
-                    Text("Tylko na pulpicie — pod oknami i ikonami").tag(EffectPlacement.desktopOnly)
+                PanelHeader("Efekty", symbol: "cloud.snow")
+                ControlRow("Gdzie pokazywać",
+                           subtitle: model.placement == .aboveWindows ? "Na oknach — po całym ekranie" : "Tylko na pulpicie — pod oknami i ikonami") {
+                    PillPicker(selection: $model.placement,
+                               options: EffectPlacement.allCases.map { (value: $0, title: Text($0.title)) },
+                               fullWidth: false)
                 }
-                .pickerStyle(.radioGroup)
-                Toggle("Ukrywaj nad aplikacjami na pełnym ekranie (filmy, gry)", isOn: $model.hideInFullScreen)
+                Hairline()
+                ToggleRow("Ukrywaj nad aplikacjami na pełnym ekranie", subtitle: "Filmy, gry i prezentacje zostają czyste.",
+                          isOn: $model.hideInFullScreen)
                     .disabled(model.placement == .desktopOnly)
-                Toggle("Wstrzymuj, gdy Mac pracuje na baterii", isOn: $model.pauseOnBattery)
-                Toggle("Efekty pory roku (jesienne liście przy wietrze, refleksy w słoneczny dzień)", isOn: $model.seasonalEffects)
+                Hairline()
+                ToggleRow("Wstrzymuj, gdy Mac pracuje na baterii", isOn: $model.pauseOnBattery)
+                Hairline()
+                ToggleRow("Efekty pory roku", subtitle: "Jesienne liście przy wietrze, refleksy w słoneczny dzień.",
+                          isOn: $model.seasonalEffects)
                 Text("Efekty zawsze wstrzymują się w trybie niskiego zużycia energii i gdy ekran śpi. Nie blokują klikania — przechodzą przez nie wszystkie kliknięcia.")
                     .font(.caption)
                     .foregroundStyle(Theme.Colors.textSecondary)
@@ -35,19 +34,17 @@ struct SettingsView: View {
             .card()
 
             VStack(alignment: .leading, spacing: Theme.Spacing.m) {
-                Label("Ogólne", systemImage: "gearshape").font(.headline)
-                Toggle("Uruchamiaj Flurry po zalogowaniu", isOn: Binding(
-                    get: { model.launchAtLogin },
-                    set: { model.setLaunchAtLogin($0) }
-                ))
-                Text("Pogoda odświeża się co 15 minut i po wybudzeniu Maca.")
-                    .font(.caption)
-                    .foregroundStyle(Theme.Colors.textSecondary)
+                PanelHeader("Ogólne", symbol: "gearshape")
+                ToggleRow("Uruchamiaj Flurry po zalogowaniu", subtitle: "Pogoda odświeża się co 15 minut i po wybudzeniu Maca.",
+                          isOn: Binding(
+                              get: { model.launchAtLogin },
+                              set: { model.setLaunchAtLogin($0) }
+                          ))
             }
             .card()
 
             VStack(alignment: .leading, spacing: Theme.Spacing.m) {
-                Label("Aktualizacje", systemImage: "arrow.down.circle").font(.headline)
+                PanelHeader("Aktualizacje", symbol: "arrow.down.circle")
                 UpdateSettingsSection(checker: model.updates)
             }
             .card()
@@ -55,10 +52,11 @@ struct SettingsView: View {
             Text("Dane pogodowe: Open-Meteo.com (CC BY 4.0). Bez telemetrii — aplikacja łączy się tylko z Open-Meteo oraz z GitHubem, żeby sprawdzić aktualizacje (można wyłączyć).")
                 .font(.caption)
                 .foregroundStyle(Theme.Colors.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(Theme.Spacing.xl)
-        .frame(width: 500)
-        .background(Theme.Colors.background)
+        .frame(width: 520)
+        .background(AuroraBackground())
         .tint(Theme.Colors.accent)
     }
 }

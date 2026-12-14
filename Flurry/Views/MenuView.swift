@@ -8,14 +8,8 @@ struct MenuView: View {
     var body: some View {
         @Bindable var model = model
         VStack(alignment: .leading, spacing: Theme.Spacing.m) {
-            HStack(spacing: Theme.Spacing.s) {
-                Image(systemName: "snowflake")
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(Theme.accentGradient)
-                Text("Flurry")
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(Theme.Colors.textPrimary)
-                Spacer()
+            AppHeader("Flurry", size: .compact) {
+                if model.isRefreshing { ProgressView().controlSize(.small) }
             }
 
             UpdateBanner(checker: model.updates)
@@ -37,15 +31,21 @@ struct MenuView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            HStack(spacing: Theme.Spacing.m) {
+            HStack(spacing: 4) {
                 if model.city != nil {
-                    Button(choosingCity ? "Anuluj" : "Zmień miasto") { choosingCity.toggle() }
+                    Button {
+                        choosingCity.toggle()
+                    } label: {
+                        Label(choosingCity ? "Anuluj" : "Zmień miasto", systemImage: choosingCity ? "xmark" : "mappin.and.ellipse")
+                    }
+                    .buttonStyle(.subtle)
                 }
                 Spacer()
                 Button {
                     openSettings()
                     NSApp.activate(ignoringOtherApps: true)
                 } label: { Image(systemName: "gearshape") }
+                    .buttonStyle(.circleIcon)
                     .help(Text("Ustawienia"))
                     .accessibilityLabel(Text("Ustawienia"))
                     .keyboardShortcut(",")
@@ -53,29 +53,29 @@ struct MenuView: View {
                     model.shutdown()
                     NSApp.terminate(nil)
                 } label: { Image(systemName: "power") }
+                    .buttonStyle(.circleIcon)
                     .help(Text("Zakończ"))
                     .accessibilityLabel(Text("Zakończ"))
                     .keyboardShortcut("q")
             }
-            .buttonStyle(.borderless)
-            .foregroundStyle(Theme.Colors.textSecondary)
         }
         .padding(Theme.Spacing.l)
         .frame(width: 340)
-        .background(Theme.Colors.background)
+        .background(AuroraBackground(radius: 280))
         .tint(Theme.Colors.accent)
     }
 
     @ViewBuilder
     private var weatherCard: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-            HStack(alignment: .top) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.m) {
+            HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(model.city?.name ?? "")
-                        .font(.headline)
+                        .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.Colors.textPrimary)
                     if let weather = model.weather {
                         Text(weather.condition.title)
+                            .font(.callout)
                             .foregroundStyle(Theme.Colors.textSecondary)
                     }
                 }
@@ -84,9 +84,10 @@ struct MenuView: View {
                     HStack(spacing: Theme.Spacing.s) {
                         Image(systemName: weather.condition.symbol(isDay: weather.isDay))
                             .symbolRenderingMode(.multicolor)
-                            .font(.title)
+                            .font(.system(size: 30))
                         Text("\(Int(weather.temperature.rounded()))°")
-                            .font(.system(size: 36, weight: .bold).monospacedDigit())
+                            .font(.system(size: 46, weight: .light).monospacedDigit())
+                            .tracking(-1.5)
                             .foregroundStyle(Theme.Colors.textPrimary)
                     }
                 } else if model.isRefreshing {
@@ -94,19 +95,19 @@ struct MenuView: View {
                 }
             }
             if let weather = model.weather {
-                HStack(spacing: Theme.Spacing.m) {
-                    Label("\(Int(weather.windSpeed.rounded())) km/h", systemImage: "wind")
+                HStack(spacing: 6) {
+                    detail(Label("\(Int(weather.windSpeed.rounded())) km/h", systemImage: "wind"))
                     if weather.precipitation > 0 {
-                        Label(String(format: "%.1f mm/h", weather.precipitation), systemImage: "drop.fill")
+                        detail(Label(String(format: "%.1f mm/h", weather.precipitation), systemImage: "drop.fill"))
                     }
                     Spacer()
                     Text(weather.fetchedAt, format: .relative(presentation: .named))
+                        .font(.caption)
+                        .foregroundStyle(Theme.Colors.textSecondary)
                 }
-                .font(.caption)
-                .foregroundStyle(Theme.Colors.textSecondary)
 
                 if let hourly = weather.hourly, !hourly.isEmpty {
-                    Divider().overlay(Theme.Colors.border)
+                    Hairline()
                     Label(ForecastSummary.message(current: weather, now: Date()), systemImage: "clock.arrow.circlepath")
                         .font(.callout)
                         .foregroundStyle(Theme.Colors.textPrimary)
@@ -118,49 +119,63 @@ struct MenuView: View {
         .card()
     }
 
+    private func detail(_ label: some View) -> some View {
+        label
+            .font(.caption.weight(.medium))
+            .foregroundStyle(Theme.Colors.textSecondary)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(Capsule().fill(Color.white.opacity(0.06)))
+    }
+
     private func effectsCard(model: AppModel) -> some View {
         @Bindable var model = model
         return VStack(alignment: .leading, spacing: Theme.Spacing.m) {
-            Toggle(isOn: $model.effectsEnabled) {
-                Label("Pogoda na ekranie", systemImage: "sparkles")
+            PanelHeader("Pogoda na ekranie", symbol: "sparkles") {
+                Toggle(isOn: $model.effectsEnabled) { Text("Pogoda na ekranie") }
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
             }
-            .toggleStyle(.switch)
 
             if model.effectsEnabled {
                 Text(statusText)
                     .font(.caption)
                     .foregroundStyle(Theme.Colors.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 // Podgląd: Auto (pogoda) albo wymuszony efekt.
-                HStack(spacing: Theme.Spacing.xs) {
+                HStack(spacing: 4) {
                     previewButton(nil, symbol: "location.fill", title: "Auto")
                     ForEach(AppModel.Preview.allCases) { preview in
                         previewButton(preview, symbol: preview.symbol, title: preview.title)
                     }
                 }
 
-                Picker("Gdzie", selection: $model.placement) {
-                    ForEach(EffectPlacement.allCases) { placement in
-                        Text(placement.title).tag(placement)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .accessibilityLabel(Text("Gdzie pokazywać efekty"))
+                PillPicker(selection: $model.placement,
+                           options: EffectPlacement.allCases.map { (value: $0, title: Text($0.title)) })
+                    .accessibilityLabel(Text("Gdzie pokazywać efekty"))
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Intensywność").font(.caption).foregroundStyle(Theme.Colors.textSecondary)
-                    Slider(value: $model.strength, in: 0.3...2)
-                        .accessibilityLabel(Text("Intensywność"))
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Widoczność").font(.caption).foregroundStyle(Theme.Colors.textSecondary)
-                    Slider(value: $model.opacity, in: 0.2...1)
-                        .accessibilityLabel(Text("Widoczność"))
-                }
+                slider("Intensywność", value: $model.strength, range: 0.3...2)
+                slider("Widoczność", value: $model.opacity, range: 0.2...1)
             }
         }
         .card()
+    }
+
+    private func slider(_ title: LocalizedStringKey, value: Binding<Double>, range: ClosedRange<Double>) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(title).font(.caption).foregroundStyle(Theme.Colors.textSecondary)
+                Spacer()
+                Text("\(Int(((value.wrappedValue - range.lowerBound) / (range.upperBound - range.lowerBound) * 100).rounded()))%")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(Theme.Colors.textSecondary)
+            }
+            Slider(value: value, in: range)
+                .controlSize(.small)
+                .accessibilityLabel(Text(title))
+        }
     }
 
     private var statusText: String {
@@ -178,12 +193,18 @@ struct MenuView: View {
             withAnimation(Theme.spring) { model.preview = preview }
         } label: {
             Image(systemName: symbol)
-                .frame(maxWidth: .infinity, minHeight: 30)
-                .foregroundStyle(selected ? .white : Theme.Colors.textSecondary)
+                .font(.system(size: 13, weight: .medium))
+                .frame(maxWidth: .infinity, minHeight: 32)
+                .foregroundStyle(selected ? AnyShapeStyle(Theme.accentGradient) : AnyShapeStyle(Theme.Colors.textSecondary))
                 .background(
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(selected ? AnyShapeStyle(Theme.accentGradient) : AnyShapeStyle(Theme.Colors.elevated))
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .fill(selected ? Theme.Colors.accent.opacity(0.24) : Color.white.opacity(0.05))
                 )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .strokeBorder(selected ? Theme.Colors.accentLight.opacity(0.45) : Kit.hairline, lineWidth: 1)
+                )
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .help(Text(title))
@@ -205,9 +226,7 @@ struct CitySearchView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-            Text("Gdzie jesteś?")
-                .font(.headline)
-                .foregroundStyle(Theme.Colors.textPrimary)
+            PanelHeader("Gdzie jesteś?", symbol: "mappin.and.ellipse")
             Text("Wpisz miasto — na jego podstawie sprawdzamy pogodę. Do serwisu Open-Meteo trafia tylko nazwa miasta i jego współrzędne.")
                 .font(.caption)
                 .foregroundStyle(Theme.Colors.textSecondary)
@@ -232,7 +251,9 @@ struct CitySearchView: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 4)
+                    .padding(.vertical, 6)
+                    .padding(.horizontal, 10)
+                    .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.white.opacity(0.05)))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
